@@ -102,8 +102,7 @@ export function SmileConfetti({ run }: { run: boolean }) {
     <canvas
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-40 h-dvh w-screen"
-      style={{ width: '100vw', height: '100dvh' }}
+      className="pointer-events-none fixed inset-0 z-40 h-full w-full"
     />
   );
 }

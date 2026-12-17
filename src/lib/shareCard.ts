@@ -1,6 +1,6 @@
 import { CAT_CONFIG, EVENT, getCatInfo } from '../config/catConfig';
-import { MAP_VIEWBOX, STAGE_OUTLINE, ZONES, parsePoints } from '../config/seatmapHotspots';
-import { geometryOf } from '../components/CategorySeatMap';
+import { PLAN_SIZE, PLAN_STAGE, PLAN_ZONES, parsePlanPoints } from '../config/seatZones2d';
+import { gridOf } from '../components/CategorySeatMap';
 import { getCategory } from './layout';
 import type { PublicSeat } from './types';
 
@@ -11,12 +11,11 @@ const DIM: Record<ShareSize, { w: number; h: number }> = {
   square: { w: 1080, h: 1080 },
 };
 
+const FONT = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+
 /**
  * Gambar share card ke canvas, lalu kembalikan Blob PNG.
- *
- * Semua digambar sendiri (tanpa gambar resmi) supaya hasilnya tidak
- * menyebarkan ulang aset penyelenggara: potongan peta memakai poligon
- * zona + titik kursi dari seatGeometry, plus pin di kursi user.
+ * Peta memakai layout 2D yang sama persis dengan tampilan di web (gridOf + PLAN_ZONES).
  */
 export async function renderShareCard(seat: PublicSeat, size: ShareSize): Promise<Blob> {
   const { w, h } = DIM[size];
@@ -26,166 +25,180 @@ export async function renderShareCard(seat: PublicSeat, size: ShareSize): Promis
   const g = c.getContext('2d')!;
   const info = getCatInfo(seat.category)!;
 
-  /* ---------- langit ---------- */
+  /* ---------- latar langit ke awan (sesuai web) ---------- */
   const sky = g.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#1e7ff0');
-  sky.addColorStop(0.55, '#8ed0f7');
-  sky.addColorStop(1, '#e6f5fd');
+  sky.addColorStop(0, '#1d74d8');
+  sky.addColorStop(0.45, '#74baf7');
+  sky.addColorStop(0.85, '#e6f2fc');
+  sky.addColorStop(1, '#f4f9fe');
   g.fillStyle = sky;
   g.fillRect(0, 0, w, h);
 
-  // awan
-  g.fillStyle = 'rgba(255,255,255,.75)';
-  for (const [cx, cy, s] of [
-    [w * 0.18, h * 0.1, 1],
-    [w * 0.82, h * 0.16, 0.7],
-    [w * 0.3, h * 0.88, 0.85],
-  ] as const) {
-    g.beginPath();
-    g.ellipse(cx, cy, 130 * s, 52 * s, 0, 0, Math.PI * 2);
-    g.ellipse(cx + 85 * s, cy - 18 * s, 95 * s, 60 * s, 0, 0, Math.PI * 2);
-    g.ellipse(cx - 85 * s, cy + 8 * s, 85 * s, 44 * s, 0, 0, Math.PI * 2);
-    g.fill();
-  }
-
   /* ---------- judul ---------- */
-  const titleY = size === 'story' ? 210 : 150;
+  const titleY = size === 'story' ? 195 : 135;
   g.textAlign = 'center';
-  g.font = `900 ${size === 'story' ? 112 : 96}px "Lilita One", system-ui, sans-serif`;
+  g.font = `700 ${size === 'story' ? 92 : 78}px ${FONT}`;
   g.lineJoin = 'round';
-  g.lineWidth = size === 'story' ? 16 : 14;
-  g.strokeStyle = '#5a3a00';
+  g.lineWidth = size === 'story' ? 14 : 12;
+  g.strokeStyle = '#2c1e00';
   g.strokeText(EVENT.title.toUpperCase(), w / 2, titleY);
-  g.fillStyle = '#ffc928';
+  g.fillStyle = '#ffd23f';
   g.fillText(EVENT.title.toUpperCase(), w / 2, titleY);
 
-  g.font = `800 ${size === 'story' ? 36 : 32}px Nunito, system-ui, sans-serif`;
+  g.font = `600 ${size === 'story' ? 32 : 28}px ${FONT}`;
   g.fillStyle = '#ffffff';
-  g.strokeStyle = 'rgba(0,0,0,.35)';
-  g.lineWidth = 5;
-  g.strokeText(EVENT.subtitle, w / 2, titleY + 58);
-  g.fillText(EVENT.subtitle, w / 2, titleY + 58);
+  g.fillText(EVENT.subtitle, w / 2, titleY + 54);
 
-  /* ---------- peta ---------- */
-  const mapTop = size === 'story' ? 330 : 240;
-  const mapH = size === 'story' ? 760 : 520;
-  const pad = 40;
+  /* ---------- peta 2D (sama dengan web) ---------- */
+  const mapTop = size === 'story' ? 305 : 220;
+  const mapH = size === 'story' ? 780 : 530;
+  const pad = 44;
   drawMap(g, seat, { x: pad, y: mapTop, w: w - pad * 2, h: mapH });
 
   /* ---------- kartu info ---------- */
-  const cardY = mapTop + mapH + (size === 'story' ? 70 : 40);
-  const cardH = size === 'story' ? 420 : 250;
-  roundRect(g, pad, cardY, w - pad * 2, cardH, 56);
-  g.fillStyle = 'rgba(255,255,255,.88)';
+  const cardY = mapTop + mapH + (size === 'story' ? 56 : 36);
+  const cardH = size === 'story' ? 430 : 250;
+  roundRect(g, pad, cardY, w - pad * 2, cardH, 44);
+  g.fillStyle = 'rgba(255,255,255,0.96)';
   g.fill();
-  g.lineWidth = 6;
-  g.strokeStyle = '#ffffff';
+  g.lineWidth = 3;
+  g.strokeStyle = 'rgba(29,116,216,0.16)';
   g.stroke();
 
   // chip CAT
-  const chipW = 220;
-  const chipH = 76;
-  roundRect(g, w / 2 - chipW / 2, cardY + 40, chipW, chipH, chipH / 2);
+  const chipW = 210;
+  const chipH = 68;
+  roundRect(g, w / 2 - chipW / 2, cardY + 38, chipW, chipH, chipH / 2);
   g.fillStyle = info.color;
   g.fill();
   g.fillStyle = info.textColor;
-  g.font = '900 46px "Lilita One", system-ui, sans-serif';
-  g.fillText(`CAT ${seat.category}`, w / 2, cardY + 40 + chipH / 2 + 16);
+  g.font = `700 40px ${FONT}`;
+  g.fillText(`CAT ${seat.category}`, w / 2, cardY + 38 + chipH / 2 + 14);
 
-  g.fillStyle = '#0f2747';
-  g.font = `900 ${size === 'story' ? 60 : 50}px "Lilita One", system-ui, sans-serif`;
-  g.fillText(`Row ${seat.row_label} · No. ${seat.seat_number}`, w / 2, cardY + 190);
-  g.font = `800 ${size === 'story' ? 40 : 34}px Nunito, system-ui, sans-serif`;
-  g.fillStyle = '#35506f';
-  g.fillText(`Gate ${seat.gate} · ${seat.nickname}`, w / 2, cardY + 248);
+  g.fillStyle = '#0d223f';
+  g.font = `700 ${size === 'story' ? 58 : 48}px ${FONT}`;
+  g.fillText(`Row ${seat.row_label} · No. ${seat.seat_number}`, w / 2, cardY + 184);
+  g.font = `600 ${size === 'story' ? 36 : 30}px ${FONT}`;
+  g.fillStyle = '#4a6282';
+  g.fillText(`Gate ${seat.gate} · ${seat.nickname}`, w / 2, cardY + 240);
 
   if (size === 'story') {
-    g.font = '900 44px "Lilita One", system-ui, sans-serif';
-    g.fillStyle = '#0f2747';
-    g.fillText('Sebelahku siapa?', w / 2, cardY + 340);
+    g.font = `700 40px ${FONT}`;
+    g.fillStyle = '#0d223f';
+    g.fillText('Sebelahku siapa?', w / 2, cardY + 332);
+    g.font = `500 24px ${FONT}`;
+    g.fillStyle = '#4a6282';
+    g.fillText('Susunan seat hanya perkiraan, bukan posisi pasti.', w / 2, cardY + 378);
   }
 
   /* ---------- footer ---------- */
-  g.font = `800 ${size === 'story' ? 32 : 26}px Silkscreen, monospace`;
-  g.fillStyle = '#5a3a00';
-  const fy = h - (size === 'story' ? 150 : 90);
-  g.fillText(`${EVENT.venue.toUpperCase()} | ${EVENT.dateLabel.toUpperCase()}`, w / 2, fy);
-  g.font = `700 ${size === 'story' ? 24 : 20}px Nunito, system-ui, sans-serif`;
-  g.fillStyle = 'rgba(15,39,71,.75)';
-  g.fillText('Fan project tidak resmi · Seat Survey', w / 2, fy + 42);
+  g.font = `700 ${size === 'story' ? 28 : 24}px ${FONT}`;
+  g.fillStyle = '#0d223f';
+  const fy = h - (size === 'story' ? 140 : 78);
+  g.fillText(`${EVENT.venue.toUpperCase()} · ${EVENT.dateLabel.toUpperCase()}`, w / 2, fy);
+  g.font = `500 ${size === 'story' ? 22 : 19}px ${FONT}`;
+  g.fillStyle = '#4a6282';
+  g.fillText('Fan project tidak resmi · Seat Survey', w / 2, fy + 38);
 
   return await new Promise<Blob>((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error('CANVAS_EMPTY'))), 'image/png'),
   );
 }
 
-/** Peta mini: zona CAT + kursi + pin, digambar dari poligon (bukan gambar resmi) */
+/** Peta 2D tampak atas: sama persis dengan CategorySeatMap di web */
 function drawMap(
   g: CanvasRenderingContext2D,
   seat: PublicSeat,
   box: { x: number; y: number; w: number; h: number },
 ) {
   const layout = getCategory(seat.category);
-  const geom = layout ? geometryOf(layout) : null;
-  const mine = geom?.seats.find((s) => s.row === seat.row_label && s.n === seat.seat_number);
+  const grid = layout ? gridOf(layout) : null;
+  const mine = grid?.seats.find((s) => s.row === seat.row_label && s.n === seat.seat_number);
+  const info = getCatInfo(seat.category)!;
 
-  // fokus di sekitar kursi user, tapi tetap memperlihatkan konteks
-  const focus = mine
-    ? { x: mine.x - 300, y: mine.y - 190, w: 600, h: 380 }
-    : { x: MAP_VIEWBOX.x, y: MAP_VIEWBOX.y, w: MAP_VIEWBOX.width, h: MAP_VIEWBOX.height };
-  const scale = Math.min(box.w / focus.w, box.h / focus.h);
-  const ox = box.x + (box.w - focus.w * scale) / 2 - focus.x * scale;
-  const oy = box.y + (box.h - focus.h * scale) / 2 - focus.y * scale;
+  const focus = grid
+    ? grid.bbox
+    : { x: 0, y: 0, width: PLAN_SIZE.width, height: PLAN_SIZE.height };
+  const scale = Math.min(box.w / focus.width, box.h / focus.height);
+  const ox = box.x + (box.w - focus.width * scale) / 2 - focus.x * scale;
+  const oy = box.y + (box.h - focus.height * scale) / 2 - focus.y * scale;
   const X = (x: number) => ox + x * scale;
   const Y = (y: number) => oy + y * scale;
 
-  roundRect(g, box.x, box.y, box.w, box.h, 48);
+  roundRect(g, box.x, box.y, box.w, box.h, 36);
   g.save();
   g.clip();
-  g.fillStyle = '#bfe3fa';
+
+  const mapBg = g.createLinearGradient(0, box.y, 0, box.y + box.h);
+  mapBg.addColorStop(0, '#eff7fe');
+  mapBg.addColorStop(1, '#ffffff');
+  g.fillStyle = mapBg;
   g.fillRect(box.x, box.y, box.w, box.h);
 
-  // panggung
-  const stage = parsePoints(STAGE_OUTLINE);
-  path(g, stage, X, Y);
-  g.fillStyle = '#eef1f5';
-  g.fill();
-  g.strokeStyle = '#b7c0cc';
-  g.lineWidth = 2;
-  g.stroke();
-
-  // semua zona (CAT lain redup)
-  for (const z of ZONES) {
-    path(g, parsePoints(z.points), X, Y);
-    const isMine = z.category === seat.category;
+  // CAT lain (redup) untuk konteks letak
+  for (const z of PLAN_ZONES) {
+    if (z.category === seat.category) continue;
+    path(g, parsePlanPoints(z.points), X, Y);
     g.fillStyle = getCatInfo(z.category)!.color;
-    g.globalAlpha = isMine ? 0.85 : 0.3;
+    g.globalAlpha = 0.16;
+    g.fill();
+  }
+  g.globalAlpha = 1;
+
+  // panggung (sama dengan web)
+  path(g, parsePlanPoints(PLAN_STAGE), X, Y);
+  g.fillStyle = '#1d74d8';
+  g.globalAlpha = 0.9;
+  g.fill();
+  g.globalAlpha = 1;
+
+  // zona CAT ini
+  for (const z of PLAN_ZONES) {
+    if (z.category !== seat.category) continue;
+    path(g, parsePlanPoints(z.points), X, Y);
+    g.fillStyle = info.color;
+    g.globalAlpha = 0.14;
     g.fill();
     g.globalAlpha = 1;
-    if (isMine) {
-      g.strokeStyle = '#fff';
-      g.lineWidth = 4;
-      g.stroke();
+    g.strokeStyle = info.color;
+    g.lineWidth = 2.5;
+    g.stroke();
+  }
+
+  // kursi CAT ini (dari gridOf)
+  if (grid) {
+    for (const s of grid.seats) {
+      const sz = Math.max(3, s.size * scale);
+      g.save();
+      g.translate(X(s.x), Y(s.y));
+      g.rotate((s.angle * Math.PI) / 180);
+      roundRect(g, -sz / 2, -sz / 2, sz, sz, sz * 0.25);
+      if (s === mine) {
+        g.fillStyle = '#2563eb';
+        g.fill();
+        g.strokeStyle = '#0d223f';
+        g.lineWidth = Math.max(1.5, sz * 0.18);
+        g.stroke();
+      } else {
+        g.fillStyle = info.color;
+        g.globalAlpha = 0.32;
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      g.restore();
     }
   }
 
-  // kursi CAT ini
-  if (geom) {
-    for (const s of geom.seats) {
-      const size = Math.max(2, s.r * scale);
-      g.fillStyle = s === mine ? '#2563eb' : 'rgba(255,255,255,.72)';
-      roundRect(g, X(s.x) - size / 2, Y(s.y) - size / 2, size, size, size * 0.3);
-      g.fill();
-    }
+  // pin lokasi user
+  if (mine) {
+    const pinSize = Math.max(38, Math.min(64, (grid?.seat ?? 5) * scale * 2.6));
+    drawPin(g, X(mine.x), Y(mine.y) - (grid?.seat ?? 5) * scale * 0.6, pinSize);
   }
-
-  // pin smiley
-  if (mine) drawPin(g, X(mine.x), Y(mine.y), Math.max(42, 70 * Math.min(1, scale)));
 
   g.restore();
-  roundRect(g, box.x, box.y, box.w, box.h, 48);
-  g.strokeStyle = 'rgba(255,255,255,.9)';
-  g.lineWidth = 8;
+  roundRect(g, box.x, box.y, box.w, box.h, 36);
+  g.strokeStyle = 'rgba(29,116,216,0.16)';
+  g.lineWidth = 4;
   g.stroke();
 }
 
@@ -200,22 +213,15 @@ function drawPin(g: CanvasRenderingContext2D, x: number, y: number, size: number
   g.arc(0, -40, 18, Math.PI, 0);
   g.bezierCurveTo(18, -30, 14, -22, 0, 0);
   g.closePath();
-  g.fillStyle = '#ffc928';
+  g.fillStyle = '#ffd23f';
   g.fill();
-  g.lineWidth = 3;
-  g.strokeStyle = '#5a3a00';
+  g.lineWidth = 2.5;
+  g.strokeStyle = '#2c1e00';
   g.stroke();
-  g.fillStyle = '#5a3a00';
-  for (const dx of [-6, 6]) {
-    g.beginPath();
-    g.arc(dx, -44, 2.8, 0, Math.PI * 2);
-    g.fill();
-  }
   g.beginPath();
-  g.moveTo(-8, -37);
-  g.quadraticCurveTo(0, -29, 8, -37);
-  g.lineWidth = 3;
-  g.stroke();
+  g.arc(0, -40, 6.5, 0, Math.PI * 2);
+  g.fillStyle = '#2c1e00';
+  g.fill();
   g.restore();
 }
 

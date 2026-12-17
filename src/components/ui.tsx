@@ -146,7 +146,7 @@ export function Spinner({ className }: { className?: string }) {
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('glass rounded-2xl p-4 sm:p-5', className)}>
+    <div className={cx('glass min-w-0 rounded-2xl p-4 sm:p-5', className)}>
       {children}
     </div>
   );
