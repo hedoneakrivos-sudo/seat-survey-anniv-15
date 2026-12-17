@@ -177,6 +177,10 @@ function MapView({
               <p className="p-8 text-center text-sm text-ink-soft">Pilih CAT dulu untuk lihat peta kursinya.</p>
             )}
           </GlassCard>
+
+          <Notice tone="warn">
+            <strong className="font-semibold">Disclaimer:</strong> Susunan seat hanya perkiraan, bukan posisi pasti.
+          </Notice>
         </div>
 
         {/* panel kanan (desktop) */}

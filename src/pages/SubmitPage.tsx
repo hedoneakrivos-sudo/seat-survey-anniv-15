@@ -151,52 +151,57 @@ export default function SubmitPage() {
   );
 
   const map = (
-    <GlassCard className="rounded-3xl !p-1.5">
-      <div className="mb-1.5 flex items-center gap-2 px-1.5 pt-1.5">
-        <div
-          role="tablist"
-          aria-label="Tampilan peta"
-          className="flex rounded-full bg-[var(--soft)] p-1"
-        >
-          <Tab active={mapView === 'venue'} onClick={() => setMapView('venue')}>
-            Denah
-          </Tab>
-          <Tab active={mapView === 'detail'} onClick={() => setMapView('detail')} disabled={!layout}>
-            Kursi {category ? `CAT ${category}` : ''}
-          </Tab>
-        </div>
-        {mapView === 'detail' && (
-          <span className="ml-auto hidden text-xs text-ink-soft sm:inline">Tap kursi untuk isi Row & No.</span>
-        )}
-      </div>
-      {mapView === 'venue' || !layout ? (
-        <>
-          <SeatmapInteractive
-            selected={category}
-            onSelect={pickCategory}
-            stats={stats}
-            className={isDesktop ? 'h-[min(60vh,560px)] overflow-hidden rounded-[1.25rem]' : 'aspect-[19/12] w-full overflow-hidden rounded-[1.25rem]'}
-          />
-          <div className="px-1 pt-2">
-            <CatChipBar selected={category} onSelect={pickCategory} stats={stats} />
+    <div className="space-y-2.5">
+      <GlassCard className="rounded-3xl !p-1.5">
+        <div className="mb-1.5 flex items-center gap-2 px-1.5 pt-1.5">
+          <div
+            role="tablist"
+            aria-label="Tampilan peta"
+            className="flex rounded-full bg-[var(--soft)] p-1"
+          >
+            <Tab active={mapView === 'venue'} onClick={() => setMapView('venue')}>
+              Denah
+            </Tab>
+            <Tab active={mapView === 'detail'} onClick={() => setMapView('detail')} disabled={!layout}>
+              Kursi {category ? `CAT ${category}` : ''}
+            </Tab>
           </div>
-        </>
-      ) : (
-        <CategorySeatMap
-          key={layout.category}
-          layout={layout}
-          seats={catSeats.seats}
-          highlightRow={normCode(draft.row_label) || null}
-          mySeat={
-            draft.row_label && Number(draft.seat_number) >= 1
-              ? { row_label: normCode(draft.row_label), seat_number: Number(draft.seat_number) }
-              : null
-          }
-          onPickSeat={pickSeat}
-          svgClassName={isDesktop ? 'h-[min(56vh,520px)]' : 'h-[38vh] min-h-56'}
-        />
-      )}
-    </GlassCard>
+          {mapView === 'detail' && (
+            <span className="ml-auto hidden text-xs text-ink-soft sm:inline">Tap kursi untuk isi Row &amp; No.</span>
+          )}
+        </div>
+        {mapView === 'venue' || !layout ? (
+          <>
+            <SeatmapInteractive
+              selected={category}
+              onSelect={pickCategory}
+              stats={stats}
+              className={isDesktop ? 'h-[min(60vh,560px)] overflow-hidden rounded-[1.25rem]' : 'aspect-[19/12] w-full overflow-hidden rounded-[1.25rem]'}
+            />
+            <div className="px-1 pt-2">
+              <CatChipBar selected={category} onSelect={pickCategory} stats={stats} />
+            </div>
+          </>
+        ) : (
+          <CategorySeatMap
+            key={layout.category}
+            layout={layout}
+            seats={catSeats.seats}
+            highlightRow={normCode(draft.row_label) || null}
+            mySeat={
+              draft.row_label && Number(draft.seat_number) >= 1
+                ? { row_label: normCode(draft.row_label), seat_number: Number(draft.seat_number) }
+                : null
+            }
+            onPickSeat={pickSeat}
+            svgClassName={isDesktop ? 'h-[min(56vh,520px)]' : 'h-[38vh] min-h-56'}
+          />
+        )}
+      </GlassCard>
+      <Notice tone="warn">
+        <strong className="font-semibold">Disclaimer:</strong> Susunan seat hanya perkiraan, bukan posisi pasti.
+      </Notice>
+    </div>
   );
 
   const header = (

@@ -317,6 +317,10 @@ export default function SeatPage() {
               </div>
             ) : null}
           </div>
+
+          <Notice tone="warn">
+            <strong className="font-semibold">Disclaimer:</strong> Susunan seat hanya perkiraan, bukan posisi pasti.
+          </Notice>
         </div>
       </Sheet>
     </div>
