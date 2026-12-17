@@ -8,6 +8,7 @@ import { useCategorySeats } from '../hooks/useCategorySeats';
 import { Link as RouterLink } from 'react-router-dom';
 import { ShareButton } from '../components/ShareButton';
 import { ShareCardButton } from '../components/ShareCardButton';
+import { ReportButton } from '../components/ReportButton';
 import { SmileConfetti } from '../components/SmileConfetti';
 import { Sheet } from '../components/Sheet';
 import { deleteSeat, formatSeat, friendlyError, getSeat, igUrl, xUrl } from '../lib/api';
@@ -116,7 +117,7 @@ export default function SeatPage() {
     );
 
   const shareUrl = `${window.location.origin}/`;
-  const seatOwnerCount = row.seats.filter((s) => s.seat_number === live.seat_number).length;
+  const otherOwners = row.seats.filter((s) => s.seat_number === live.seat_number && s.id !== live.id);
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4">
@@ -137,12 +138,50 @@ export default function SeatPage() {
           {live.is_duplicate && <Badge tone="dup">⚠ Duplikat</Badge>}
           {plan?.blockName && <Badge tone="muted">Blok {plan.blockName}</Badge>}
         </div>
-        {(live.is_duplicate || seatOwnerCount > 1) && (
-          <p className="mt-3 text-sm text-red-700 dark:text-red-300">
-            ⚠ Seat ini diisi lebih dari satu orang. Cek lagi tiket kamu ya, mungkin ada yang salah ketik.
-          </p>
+        {(live.is_duplicate || otherOwners.length > 0) && (
+          <div className="mt-3 space-y-2.5 rounded-2xl border border-red-200/80 bg-red-50/80 p-3.5 text-sm dark:border-red-400/25 dark:bg-red-500/10">
+            <p className="font-medium text-red-800 dark:text-red-200">
+              ⚠ Seat ini diisi lebih dari satu orang. Cek lagi tiket kamu ya, atau laporkan entri duplikat di bawah ini.
+            </p>
+            {otherOwners.length > 0 && (
+              <ul className="space-y-2">
+                {otherOwners.map((o) => (
+                  <li
+                    key={o.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="font-semibold break-all text-ink">{o.nickname}</span>
+                      <Badge tone="muted">{o.sex === 'M' ? 'Laki-laki' : 'Perempuan'}</Badge>
+                      {o.x_username && (
+                        <a
+                          href={xUrl(o.x_username)}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="inline-flex min-h-7 items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                        >
+                          X @{o.x_username}
+                        </a>
+                      )}
+                      {o.ig_username && (
+                        <a
+                          href={igUrl(o.ig_username)}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="inline-flex min-h-7 items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                        >
+                          IG @{o.ig_username}
+                        </a>
+                      )}
+                    </div>
+                    <ReportButton seatId={o.id} nickname={o.nickname} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
-        {isMine && (
+        {isMine ? (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
             <Button variant="secondary" onClick={() => navigate(`/seat/${id}/edit`)}>
               Edit seat
@@ -150,6 +189,10 @@ export default function SeatPage() {
             <Button variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setConfirmDelete(true)}>
               Hapus data
             </Button>
+          </div>
+        ) : (
+          <div className="mt-4 flex justify-end">
+            <ReportButton seatId={live.id} nickname={live.nickname} />
           </div>
         )}
       </Card>

@@ -249,6 +249,7 @@ export type ReportReason = 'spam' | 'palsu' | 'kasar' | 'lainnya';
 
 /** true = laporan tercatat, false = sudah pernah lapor / entri sendiri */
 export async function reportSeat(id: string, reason: ReportReason): Promise<boolean> {
+  if (isLocalMode()) return true;
   const { data, error } = await requireSupabase().rpc('report_seat', {
     p_id: id,
     p_reason: reason,

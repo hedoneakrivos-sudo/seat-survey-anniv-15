@@ -52,44 +52,58 @@ export function ReportButton({ seatId, nickname, className }: { seatId: string; 
     }
   }
 
+  const close = () => {
+    setErr(null);
+    setOpen(false);
+  };
+
   if (done)
-    return <span className={cx('text-xs font-bold text-ink-soft', className)}>✓ Sudah dilaporkan</span>;
+    return <span className={cx('text-xs font-semibold text-ink-soft', className)}>✓ Sudah dilaporkan</span>;
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setErr(null);
+          setOpen(true);
+        }}
         aria-label={`Laporkan entri ${nickname}`}
-        className={cx('focus-ring rounded-full px-1.5 text-xs font-bold text-ink-soft underline hover:text-red-700 dark:hover:text-red-300', className)}
+        className={cx(
+          'focus-ring inline-flex min-h-9 shrink-0 items-center rounded-full border border-red-200/80 bg-red-50/70 px-3 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 active:scale-[0.98] dark:border-red-400/25 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20',
+          className,
+        )}
       >
         Laporkan
       </button>
       <Sheet
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title={`Laporkan "${nickname}"?`}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
+            <Button variant="secondary" onClick={close} className="w-full sm:w-auto">
               Batal
             </Button>
-            <Button variant="danger" loading={busy} onClick={send}>
+            <Button variant="danger" loading={busy} onClick={send} className="w-full sm:w-auto">
               Kirim laporan
             </Button>
           </>
         }
       >
-        <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm text-ink-soft">
+        <fieldset className="min-w-0 space-y-2.5">
+          <legend className="mb-2.5 block w-full text-sm leading-relaxed text-ink-soft">
             Laporan anonim. Kalau beberapa orang melapor, entri ini disembunyikan dulu sampai dicek admin.
           </legend>
           {REASONS.map((r) => (
             <label
               key={r.value}
               className={cx(
-                'flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border px-3 text-sm font-bold text-ink',
-                reason === r.value ? 'border-gold-500 bg-gold-400/20' : 'border-[var(--line)] bg-[var(--surface-2)]  ',
+                'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-medium leading-snug text-ink transition-colors',
+                reason === r.value
+                  ? 'border-gold-500 bg-gold-400/20'
+                  : 'border-[var(--line)] bg-[var(--surface-2)] hover:bg-[var(--soft)]',
               )}
             >
               <input
@@ -98,9 +112,9 @@ export function ReportButton({ seatId, nickname, className }: { seatId: string; 
                 value={r.value}
                 checked={reason === r.value}
                 onChange={() => setReason(r.value)}
-                className="h-4 w-4 accent-gold-500"
+                className="h-4 w-4 shrink-0 accent-gold-500"
               />
-              {r.label}
+              <span className="min-w-0 flex-1 break-words">{r.label}</span>
             </label>
           ))}
         </fieldset>

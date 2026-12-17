@@ -68,7 +68,7 @@ export function Sheet({ open, onClose, title, children, actions }: Props) {
         className="relative w-full max-w-[min(28rem,calc(100%-2rem))] animate-pop-in rounded-3xl border border-[var(--chip-border)] bg-[var(--surface-2)] p-5 shadow-lift"
         style={{ maxHeight: 'min(90dvh, 760px)', overflowY: 'auto' }}
       >
-        <h2 id={titleId} className="font-display text-xl font-semibold text-ink">
+        <h2 id={titleId} className="font-display text-xl font-semibold break-words text-ink">
           {title}
         </h2>
         <div className="mt-2 text-ink">{children}</div>
