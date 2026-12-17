@@ -31,7 +31,7 @@ interface Props {
   serverError?: string | null;
 }
 
-const STEP_TITLES = ['Lokasi seat', 'Tentang kamu', 'Tukar & kontak'];
+const STEP_TITLES = ['Lokasi seat', 'Tentang kamu', 'Kontak sosmed'];
 
 export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChange, serverError }: Props) {
   const isDesktop = useIsDesktop();
@@ -422,33 +422,11 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
       {/* ---------------- STEP 3 ---------------- */}
       {showStep(2) && (
         <fieldset className="space-y-4">
-          {isDesktop && <legend className="mb-3 font-display font-semibold text-lg text-ink">🔁 {STEP_TITLES[2]}</legend>}
+          {isDesktop && <legend className="mb-3 font-display font-semibold text-lg text-ink">💬 {STEP_TITLES[2]}</legend>}
 
-          <label
-            htmlFor="f-want_swap"
-            className="flex cursor-pointer items-center justify-between gap-4 rounded-3xl border border-[var(--line)] bg-[var(--surface-2)] p-4"
-          >
-            <span>
-              <span className="block font-display font-semibold text-lg text-ink">MAU TUKAR</span>
-              <span className="block text-sm text-ink-soft">
-                Aktifkan kalau kamu bersedia tukar seat
-              </span>
-            </span>
-            <span className="relative inline-flex shrink-0">
-              <input
-                id="f-want_swap"
-                type="checkbox"
-                role="switch"
-                checked={v.want_swap}
-                onChange={(e) => set('want_swap', e.target.checked)}
-                className="peer sr-only"
-              />
-              <span className="h-8 w-14 rounded-full bg-[var(--line-strong)] transition peer-checked:bg-orange-500 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-500" />
-              <span className="absolute left-1 top-1 h-6 w-6 rounded-full bg-[var(--surface-2)] shadow transition peer-checked:translate-x-6" />
-            </span>
-          </label>
-
-          {v.want_swap && <Notice tone="info">💬 Isi sosmed biar gampang dihubungi.</Notice>}
+          <p className="text-sm text-ink-soft">
+            Isi minimal salah satu sosmed supaya teman sebelahan kamu bisa langsung menghubungi.
+          </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="f-x_username" label="Username X (opsional)" error={visibleErr('x_username')}>
@@ -473,8 +451,8 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
             </Field>
           </div>
 
-          <p className="text-sm text-ink-soft">
-            🔓 Nickname dan sosmed yang kamu isi akan tampil publik.
+          <p className="text-xs text-ink-soft">
+            Nickname dan sosmed yang kamu isi akan tampil publik di peta seat.
           </p>
         </fieldset>
       )}

@@ -103,16 +103,6 @@ export async function renderShareCard(seat: PublicSeat, size: ShareSize): Promis
     g.font = '900 44px "Lilita One", system-ui, sans-serif';
     g.fillStyle = '#0f2747';
     g.fillText('Sebelahku siapa?', w / 2, cardY + 340);
-    if (seat.want_swap) {
-      const t = 'MAU TUKAR';
-      g.font = '900 34px Nunito, system-ui, sans-serif';
-      const tw = g.measureText(t).width + 56;
-      roundRect(g, w / 2 - tw / 2, cardY + 364, tw, 56, 28);
-      g.fillStyle = '#f97316';
-      g.fill();
-      g.fillStyle = '#fff';
-      g.fillText(t, w / 2, cardY + 402);
-    }
   }
 
   /* ---------- footer ---------- */

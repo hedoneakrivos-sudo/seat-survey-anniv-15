@@ -6,7 +6,7 @@ import { CategorySeatMap } from '../components/CategorySeatMap';
 import { CatInfoPanel } from '../components/CatInfoPanel';
 import { GlassCard } from '../components/theme';
 import { Card, Notice, cx } from '../components/ui';
-import { friendlyError, submitSeat } from '../lib/api';
+import { enableLocalMode, friendlyError, isLocalMode, isNetworkError, submitSeat } from '../lib/api';
 import { newEditToken, setMySeat } from '../lib/storage';
 import { useMySeat } from '../hooks/useMySeat';
 import { supabaseConfigured } from '../lib/supabase';
@@ -23,6 +23,7 @@ export default function SubmitPage() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const [error, setError] = useState<string | null>(null);
+  const [networkRetry, setNetworkRetry] = useState<{ v: SeatFormValues; force: boolean } | null>(null);
   const [params, setParams] = useSearchParams();
   const [initial] = useState<SeatFormValues>(() => {
     const c = Number(params.get('cat'));
@@ -81,27 +82,36 @@ export default function SubmitPage() {
 
   const onSubmit = async (v: SeatFormValues, force: boolean): Promise<'ok' | 'seat_taken'> => {
     setError(null);
+    setNetworkRetry(null);
     const token = newEditToken();
     try {
       const row = await submitSeat(v, token, force);
       setMySeat({ id: row.id, editToken: token });
-      navigate(`/seat/${row.id}`, { state: { flash: '🎉 Berhasil! Seat kamu sudah tercatat.', celebrate: true } });
+      navigate(`/seat/${row.id}`, {
+        state: { flash: 'Seat kamu sudah tercatat.', celebrate: true, showNeighborPopup: true },
+      });
       return 'ok';
     } catch (e) {
       const msg = (e as { message?: string })?.message ?? '';
       if (msg.includes('SEAT_TAKEN')) return 'seat_taken';
+      if (isNetworkError(e)) setNetworkRetry({ v, force });
       setError(friendlyError(e));
       return 'ok';
     }
   };
 
+  const retryLocal = async () => {
+    if (!networkRetry) return;
+    enableLocalMode();
+    await onSubmit(networkRetry.v, networkRetry.force);
+  };
+
   const notices = (
     <>
       {flash && <Notice tone="info">{flash}</Notice>}
-      {!supabaseConfigured && (
+      {(!supabaseConfigured || isLocalMode()) && (
         <Notice tone="warn">
-          Mode demo: database belum disetel (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY). Form bisa dicoba, tapi
-          belum bisa dikirim.
+          Mode lokal aktif: data disimpan sementara di perangkat ini (database Supabase belum terhubung).
         </Notice>
       )}
       {existing && (
@@ -116,14 +126,28 @@ export default function SubmitPage() {
   );
 
   const form = (
-    <SeatForm
-      initial={initial}
-      patch={patch}
-      submitLabel="Kirim seat"
-      onSubmit={onSubmit}
-      onChange={onChange}
-      serverError={error}
-    />
+    <div className="space-y-3">
+      <SeatForm
+        initial={initial}
+        patch={patch}
+        submitLabel="Kirim seat"
+        onSubmit={onSubmit}
+        onChange={onChange}
+        serverError={error}
+      />
+      {networkRetry && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-sm text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-100">
+          <p className="font-medium">Server database tidak merespons.</p>
+          <button
+            type="button"
+            onClick={() => void retryLocal()}
+            className="mt-2 inline-flex min-h-9 items-center rounded-full bg-gold-400 px-3.5 py-1.5 text-xs font-semibold text-gold-ink transition hover:bg-gold-300"
+          >
+            Simpan di Mode Lokal (Preview)
+          </button>
+        </div>
+      )}
+    </div>
   );
 
   const map = (
@@ -178,8 +202,8 @@ export default function SubmitPage() {
   const header = (
     <header>
       <p className="text-pixel text-xs text-[var(--on-sky-soft)]">{EVENT.subtitle}</p>
-      <h1 id="form-title" className="title-3d mt-2 text-4xl sm:text-5xl">
-        Kamu duduk di mana? 🎫
+      <h1 id="form-title" className="title-3d mt-1.5 text-3xl sm:text-4xl">
+        Kamu duduk di mana?
       </h1>
       <p className="mt-2 text-sm text-[var(--on-sky-soft)] sm:text-base">Pilih CAT di denah, lalu isi seat kamu.</p>
       <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-medium text-ink">

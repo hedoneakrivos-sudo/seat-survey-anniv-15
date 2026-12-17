@@ -127,7 +127,7 @@ export function checkAgainstLayout(v: SeatFormValues): LayoutCheck {
 export const STEP_FIELDS: FieldKey[][] = [
   ['category', 'gate', 'row_label', 'seat_number'],
   ['nickname', 'sex'],
-  ['want_swap', 'x_username', 'ig_username'],
+  ['x_username', 'ig_username'],
 ];
 
 export function validate(v: SeatFormValues): LayoutCheck {
@@ -183,7 +183,7 @@ export function toPayload(v: SeatFormValues) {
     p_seat_number: Number(v.seat_number),
     p_nickname: normNickname(v.nickname),
     p_sex: v.sex as Sex,
-    p_want_swap: v.want_swap,
+    p_want_swap: false,
     p_x_username: normHandle(v.x_username) || null,
     p_ig_username: normHandle(v.ig_username) || null,
     p_honeypot: v.website,

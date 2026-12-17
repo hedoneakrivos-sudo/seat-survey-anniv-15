@@ -21,11 +21,10 @@ const s = (n: number, o: Partial<PublicSeat> = {}): PublicSeat => ({
 describe('seatState', () => {
   it('kosong', () => expect(seatState(undefined, false)).toBe('empty'));
   it('terisi', () => expect(seatState([s(1)], false)).toBe('taken'));
-  it('mau tukar', () => expect(seatState([s(1, { want_swap: true })], false)).toBe('swap'));
   it('dua entri di seat sama = duplikat, walau tidak ditandai', () =>
     expect(seatState([s(1), s(1)], false)).toBe('dup'));
-  it('ditandai duplikat menang atas mau tukar', () =>
-    expect(seatState([s(1, { want_swap: true, is_duplicate: true })], false)).toBe('dup'));
+  it('ditandai duplikat', () =>
+    expect(seatState([s(1, { is_duplicate: true })], false)).toBe('dup'));
   it('seat user selalu menang', () => expect(seatState([s(1), s(1)], true)).toBe('mine'));
 });
 

@@ -50,7 +50,8 @@ export function NeighborCard({ side, slot, occupants, rowLabel, shareUrl }: Prop
           <p className="py-4 text-center text-ink-soft">Tidak ada seat di sisi ini.</p>
         ) : occupants.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-2 text-center">
-            <p className="font-display font-semibold text-lg text-ink">Belum ada yang isi, ajak temanmu!</p>
+            <p className="font-display font-semibold text-lg text-ink">Masih kosong</p>
+            <p className="text-xs text-ink-soft">Belum ada yang isi di sebelah ini.</p>
             <ShareButton
               title="Seat Survey Anniv 15"
               text="Isi seat konser Anniv 15 kamu, yuk cek siapa di sebelahmu!"
@@ -80,7 +81,6 @@ function Occupant({ seat }: { seat: PublicSeat }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-display font-semibold text-xl break-all text-ink">{seat.nickname}</span>
         <Badge tone="muted">{seat.sex === 'M' ? 'Laki-laki' : 'Perempuan'}</Badge>
-        {seat.want_swap && <Badge tone="swap">MAU TUKAR</Badge>}
         {seat.is_duplicate && <Badge tone="dup">⚠ Duplikat</Badge>}
         <ReportButton seatId={seat.id} nickname={seat.nickname} className="ml-auto" />
       </div>

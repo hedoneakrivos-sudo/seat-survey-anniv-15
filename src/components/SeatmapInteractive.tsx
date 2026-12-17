@@ -19,7 +19,7 @@ export type MapMode = 'image' | 'clean';
 
 export interface CatStats {
   total: number;
-  swap: number;
+  swap?: number;
 }
 
 interface Props {
@@ -31,7 +31,6 @@ interface Props {
   myCategory?: number | null;
   mode?: MapMode;
   heatmap?: boolean;
-  swapOnly?: boolean;
   /** tinggi peta, mis. "45vh" */
   className?: string;
 }
@@ -69,7 +68,6 @@ export function SeatmapInteractive({
   myCategory,
   mode = 'image',
   heatmap = false,
-  swapOnly = false,
   className,
 }: Props) {
   const pz = usePanZoom<SVGSVGElement>({
@@ -148,10 +146,7 @@ export function SeatmapInteractive({
     return `${info.name} - ${formatFirstPrice(info)} - ${n} orang sudah isi`;
   };
 
-  const ariaFor = (cat: number) => {
-    const s = stats[cat];
-    return `${tooltipFor(cat)}${s?.swap ? `, ${s.swap} mau tukar` : ''}. Tekan Enter untuk memilih.`;
-  };
+  const ariaFor = (cat: number) => `${tooltipFor(cat)}. Tekan Enter untuk memilih.`;
 
   const pin = myCategory ? categoryAnchor(myCategory) : null;
   /**
@@ -223,8 +218,7 @@ export function SeatmapInteractive({
           const zones = byCat.get(cat) ?? [];
           const isSel = selected === cat;
           const isHover = hover?.cat === cat;
-          const noSwap = swapOnly && !(stats[cat]?.swap ?? 0);
-          const dim = (selected && !isSel && !isHover) || noSwap;
+          const dim = !!(selected && !isSel && !isHover);
           const { fill, opacity } = fillFor(cat);
           const lifted = isSel || isHover;
           return (
@@ -261,10 +255,8 @@ export function SeatmapInteractive({
                   key={z.id}
                   points={z.points}
                   // di atas gambar, poligon transparan; "redup" = lapisan gelap
-                  fill={noSwap && !heatmap ? '#0b1440' : fill}
-                  fillOpacity={
-                    noSwap && !heatmap ? 0.55 : heatmap || mode === 'clean' ? opacity : lifted ? 0.28 : 0
-                  }
+                  fill={fill}
+                  fillOpacity={heatmap || mode === 'clean' ? opacity : lifted ? 0.28 : 0}
                   stroke={lifted ? '#fff' : mode === 'clean' ? 'rgb(0 0 0 / .25)' : 'transparent'}
                   strokeWidth={(lifted ? 4 : 1.5) * unit}
                   strokeLinejoin="round"
@@ -306,28 +298,6 @@ export function SeatmapInteractive({
           ))}
         </g>
 
-        {/* badge berdenyut: zona yang punya orang MAU TUKAR */}
-        {swapOnly &&
-          CAT_CONFIG.filter((c) => (stats[c.category]?.swap ?? 0) > 0).map((c) => {
-            const a = categoryAnchor(c.category);
-            if (!a) return null;
-            const r = 14 * unit;
-            return (
-              <g
-                key={`swap-${c.category}`}
-                transform={`translate(${a[0] + (c.category === myCategory ? 34 * unit : 0)} ${a[1]})`}
-                pointerEvents="none"
-                aria-hidden
-              >
-                <circle r={r} fill="#f97316" className="origin-center animate-pulse-ring" style={{ transformBox: 'fill-box' }} />
-                <circle r={r} fill="#f97316" stroke="#fff" strokeWidth={3 * unit} />
-                <text y={5 * unit} textAnchor="middle" fontSize={14 * unit} fontWeight={900} fill="#fff">
-                  {stats[c.category]!.swap}
-                </text>
-              </g>
-            );
-          })}
-
         {/* pin smiley seat saya */}
         {pin && <SmilePin x={pin[0]} y={pin[1]} unit={unit} />}
       </svg>
@@ -336,7 +306,6 @@ export function SeatmapInteractive({
       {hover && (
         <Tooltip
           text={tooltipFor(hover.cat)}
-          swap={stats[hover.cat]?.swap ?? 0}
           left={((hover.x - pz.viewBox.x) / pz.viewBox.width) * 100}
           top={((hover.y - pz.viewBox.y) / pz.viewBox.height) * 100}
         />
@@ -394,7 +363,7 @@ function SmilePin({ x, y, unit }: { x: number; y: number; unit: number }) {
   );
 }
 
-function Tooltip({ text, swap, left, top }: { text: string; swap: number; left: number; top: number }) {
+function Tooltip({ text, left, top }: { text: string; left: number; top: number }) {
   // jangan keluar dari sisi peta
   const l = Math.min(85, Math.max(15, left));
   return (
@@ -404,7 +373,6 @@ function Tooltip({ text, swap, left, top }: { text: string; swap: number; left: 
       style={{ left: `${l}%`, top: `${Math.max(12, top)}%` }}
     >
       {text}
-      {swap > 0 && <span className="ml-1 text-[var(--swap-ink)]">· {swap} mau tukar</span>}
     </div>
   );
 }

@@ -38,7 +38,6 @@ function MapView({
   const [mySeatRow, setMySeatRow] = useState<PublicSeat | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [heatmap, setHeatmap] = useState(false);
-  const [swapOnly, setSwapOnly] = useState(false);
   /** 'venue' = denah isometrik, 'detail' = peta kursi per CAT (?view=detail) */
   const view: 'venue' | 'detail' = params.get('view') === 'detail' ? 'detail' : 'venue';
 
@@ -89,9 +88,8 @@ function MapView({
     <div className="space-y-6">
       <header>
         <p className="text-pixel text-xs text-[var(--on-sky-soft)]">{EVENT.subtitle}</p>
-        <h1 className="title-3d mt-2 text-4xl sm:text-5xl">
-          Pilih CAT kamu <span className="dark:hidden">☀️</span>
-          <span className="hidden dark:inline">🌙</span>
+        <h1 className="title-3d mt-1.5 text-3xl sm:text-4xl">
+          Pilih CAT kamu
         </h1>
         <p className="mt-2 text-sm text-[var(--on-sky-soft)] sm:text-base">
           Tap zona di denah, lalu isi seat kamu.
@@ -125,16 +123,10 @@ function MapView({
               </ViewTab>
             </div>
             {view === 'venue' && (
-              <>
-                <Toggle on={heatmap} onClick={() => setHeatmap((v) => !v)} label="Mode heatmap">
-                  <span aria-hidden>🔥</span>
-                  <span className="hidden sm:inline">Heatmap</span>
-                </Toggle>
-                <Toggle on={swapOnly} onClick={() => setSwapOnly((v) => !v)} label="Tampilkan hanya yang mau tukar">
-                  <span aria-hidden>🔁</span>
-                  <span className="hidden sm:inline">Mau tukar</span>
-                </Toggle>
-              </>
+              <Toggle on={heatmap} onClick={() => setHeatmap((v) => !v)} label="Mode heatmap">
+                <span aria-hidden>🔥</span>
+                <span className="hidden sm:inline">Heatmap</span>
+              </Toggle>
             )}
           </div>
 
@@ -147,7 +139,6 @@ function MapView({
                   stats={stats}
                   myCategory={mySeatRow?.category ?? null}
                   heatmap={heatmap}
-                  swapOnly={swapOnly}
                   className="aspect-[19/12] w-full overflow-hidden rounded-[1.25rem] lg:aspect-auto lg:h-[min(62vh,600px)]"
                 />
               </>

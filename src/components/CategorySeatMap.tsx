@@ -9,7 +9,7 @@ import type { PublicSeat } from '../lib/types';
 import { usePanZoom } from '../hooks/usePanZoom';
 import { igUrl, xUrl } from '../lib/api';
 import { cx } from '../lib/cx';
-import { Legend } from './RowMiniMap';
+import { RowMiniMap } from './RowMiniMap';
 import type { MapMode } from './SeatmapInteractive';
 import { ReportButton } from './ReportButton';
 
@@ -74,7 +74,14 @@ export function CategorySeatMap({
     bounds: { x: 0, y: 0, width: PLAN_SIZE.width, height: PLAN_SIZE.height },
   });
   const [picked, setPicked] = useState<{ row: string; n: number } | null>(null);
+  const [activeRow, setActiveRow] = useState<string | null>(
+    highlightRow || mySeat?.row_label || layout.rows[0]?.label || null,
+  );
   const info = getCatInfo(layout.category)!;
+
+  useEffect(() => {
+    if (highlightRow) setActiveRow(highlightRow);
+  }, [highlightRow]);
 
   const bySeat = useMemo(() => {
     const m = new Map<string, PublicSeat[]>();
@@ -118,13 +125,19 @@ export function CategorySeatMap({
     }
     if (!best || bd > Math.max(grid.seat * 1.2, pz.viewBox.width * 0.03)) return setPicked(null);
     setPicked({ row: best.row, n: best.n });
+    setActiveRow(best.row);
     onPickSeat?.(best.row, best.n);
   };
 
   const vb = pz.viewBox;
   const zoom = pz.scale;
   const pickedList = picked ? (bySeat.get(`${picked.row}|${picked.n}`) ?? []) : [];
-  const hiRow = highlightRow ? grid.rows.find((r) => r.row === highlightRow) : undefined;
+  const hiRowLabel = picked?.row ?? highlightRow ?? activeRow;
+  const hiRow = hiRowLabel ? grid.rows.find((r) => r.row === hiRowLabel) : undefined;
+  const activeRowSeats = useMemo(
+    () => (activeRow ? seats.filter((s) => s.row_label === activeRow) : []),
+    [seats, activeRow],
+  );
   const SEAT = grid.seat;
   // nomor kursi baru dibaca kalau kursi cukup besar di layar
   const showNumbers = vb.width < SEAT * 60;
@@ -133,6 +146,56 @@ export function CategorySeatMap({
 
   return (
     <div className={cx('relative', className)}>
+      {/* Pilih baris cepat (ramah mobile) */}
+      <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Pilih baris">
+        <span className="shrink-0 text-xs font-medium text-ink-soft">Row:</span>
+        {layout.rows.map((r) => {
+          const isAct = activeRow === r.label;
+          return (
+            <button
+              key={r.label}
+              type="button"
+              onClick={() => {
+                setActiveRow(r.label);
+                setPicked(null);
+              }}
+              aria-pressed={isAct}
+              className={cx(
+                'focus-ring shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
+                isAct
+                  ? 'bg-gold-400 text-gold-ink'
+                  : 'border border-[var(--line)] bg-[var(--surface-2)] text-ink-soft hover:text-ink',
+              )}
+            >
+              {r.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Strip kursi interaktif per baris */}
+      {activeRow && (
+        <div className="mb-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ink">
+              Kursi di Row {activeRow}
+            </span>
+            <span className="text-xs text-ink-soft">Tap nomor kursi untuk lihat profil & sosmed</span>
+          </div>
+          <RowMiniMap
+            layout={layout}
+            rowLabel={activeRow}
+            mySeat={mySeat?.row_label === activeRow ? mySeat.seat_number : null}
+            seats={activeRowSeats}
+            selectedSeat={picked?.row === activeRow ? picked.n : undefined}
+            onPickSeat={(n) => {
+              setPicked({ row: activeRow, n });
+              onPickSeat?.(activeRow, n);
+            }}
+          />
+        </div>
+      )}
+
       <div className="relative overflow-hidden rounded-2xl border border-[var(--chip-border)] bg-gradient-to-b from-[var(--map-a)] to-[var(--map-b)]">
         <svg
           ref={pz.ref}
@@ -304,22 +367,31 @@ export function CategorySeatMap({
               </button>
             </div>
             {pickedList.length === 0 ? (
-              <p className="text-ink-soft">Belum ada yang isi.</p>
+              <p className="mt-1 text-ink-soft">Masih kosong — belum ada yang isi.</p>
             ) : (
-              <ul className="mt-1 space-y-1">
+              <ul className="mt-2 space-y-1.5">
                 {pickedList.map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold text-ink">{s.nickname}</span>
-                    <span className="text-ink-soft">{s.sex === 'M' ? 'L' : 'P'}</span>
-                    {s.want_swap && <span className="font-bold text-[var(--swap-ink)]">MAU TUKAR</span>}
-                    {s.is_duplicate && <span className="font-bold text-red-600 dark:text-red-300">duplikat</span>}
+                  <li key={s.id} className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-ink">{s.nickname}</span>
+                    <span className="text-xs text-ink-soft">{s.sex === 'M' ? 'Laki-laki' : 'Perempuan'}</span>
+                    {s.is_duplicate && <span className="text-xs font-semibold text-red-600 dark:text-red-300">Duplikat</span>}
                     {s.x_username && (
-                      <a className="underline decoration-gold-500" href={xUrl(s.x_username)} target="_blank" rel="noopener noreferrer nofollow">
+                      <a
+                        className="inline-flex items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2.5 py-0.5 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                        href={xUrl(s.x_username)}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                      >
                         X @{s.x_username}
                       </a>
                     )}
                     {s.ig_username && (
-                      <a className="underline decoration-gold-500" href={igUrl(s.ig_username)} target="_blank" rel="noopener noreferrer nofollow">
+                      <a
+                        className="inline-flex items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2.5 py-0.5 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                        href={igUrl(s.ig_username)}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                      >
                         IG @{s.ig_username}
                       </a>
                     )}
@@ -334,7 +406,6 @@ export function CategorySeatMap({
         )}
       </div>
 
-      <Legend />
       <p className="mt-1 text-xs text-ink-soft">
         Denah tampak atas sesuai seatplan (posisi kursi perkiraan) · {layout.rows.length} baris · {layout.capacity} kursi
         {picked ? ` · ${SEAT_STATE_LABEL[seatState(pickedList, false)]}` : ''}

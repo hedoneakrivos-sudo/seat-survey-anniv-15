@@ -10,7 +10,7 @@ import { ShareButton } from '../components/ShareButton';
 import { ShareCardButton } from '../components/ShareCardButton';
 import { SmileConfetti } from '../components/SmileConfetti';
 import { Sheet } from '../components/Sheet';
-import { deleteSeat, formatSeat, friendlyError, getSeat } from '../lib/api';
+import { deleteSeat, formatSeat, friendlyError, getSeat, igUrl, xUrl } from '../lib/api';
 import { getCategory } from '../lib/layout';
 import { planNeighbors, type NeighborSlot } from '../lib/neighbors';
 import { clearMySeat } from '../lib/storage';
@@ -22,10 +22,11 @@ export default function SeatPage() {
   const { id = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const navState = location.state as { flash?: string; celebrate?: boolean } | null;
+  const navState = location.state as { flash?: string; celebrate?: boolean; showNeighborPopup?: boolean } | null;
   const flash = navState?.flash;
   // konfeti hanya sekali, saat baru submit
   const [celebrate, setCelebrate] = useState(!!navState?.celebrate);
+  const [neighborPopupOpen, setNeighborPopupOpen] = useState(!!navState?.showNeighborPopup);
   useEffect(() => {
     if (!celebrate) return;
     const t = setTimeout(() => setCelebrate(false), 2400);
@@ -133,7 +134,6 @@ export default function SeatPage() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="font-semibold break-all">{live.nickname}</span>
           <Badge tone="muted">{live.sex === 'M' ? 'Laki-laki' : 'Perempuan'}</Badge>
-          {live.want_swap && <Badge tone="swap">MAU TUKAR</Badge>}
           {live.is_duplicate && <Badge tone="dup">⚠ Duplikat</Badge>}
           {plan?.blockName && <Badge tone="muted">Blok {plan.blockName}</Badge>}
         </div>
@@ -270,6 +270,113 @@ export default function SeatPage() {
           </div>
         )}
       </Sheet>
+
+      {/* Pop-up tetangga kiri & kanan setelah berhasil isi seat */}
+      <Sheet
+        open={neighborPopupOpen}
+        onClose={() => setNeighborPopupOpen(false)}
+        title="Seat kamu sudah tercatat!"
+        actions={
+          <Button onClick={() => setNeighborPopupOpen(false)} data-autofocus className="w-full sm:w-auto">
+            Lihat detail seat
+          </Button>
+        }
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3.5 py-2.5 text-sm">
+            <p className="text-xs font-medium text-ink-soft">Posisi seat kamu</p>
+            <p className="font-semibold text-ink">{formatSeat(live)}</p>
+          </div>
+
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-soft">
+              Siapa di sebelah kanan &amp; kirimu?
+            </p>
+            {row.status === 'loading' || row.status === 'idle' ? (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {[0, 1].map((i) => (
+                  <div key={i} className="h-24 animate-pulse rounded-xl bg-[var(--soft)]" />
+                ))}
+              </div>
+            ) : plan ? (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <PopupNeighborSide label="Sebelah kiri" slot={plan.left} occupants={occupantsAt(plan.left)} rowLabel={live.row_label} />
+                <PopupNeighborSide label="Sebelah kanan" slot={plan.right} occupants={occupantsAt(plan.right)} rowLabel={live.row_label} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+function PopupNeighborSide({
+  label,
+  slot,
+  occupants,
+  rowLabel,
+}: {
+  label: string;
+  slot: NeighborSlot;
+  occupants: PublicSeat[];
+  rowLabel: string;
+}) {
+  const seatNo = slot.kind === 'edge' ? null : slot.seatNumber;
+  return (
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-ink-soft">{label}</span>
+        {seatNo !== null && (
+          <span className="text-xs font-medium text-ink-soft">
+            Row {rowLabel} · No. {seatNo}
+          </span>
+        )}
+      </div>
+      {slot.kind === 'edge' ? (
+        <p className="mt-2 text-ink-soft">Ujung blok / lorong (tidak ada kursi di sisi ini).</p>
+      ) : seatNo === null ? (
+        <p className="mt-2 text-ink-soft">Tidak ada kursi di sisi ini.</p>
+      ) : occupants.length === 0 ? (
+        <p className="mt-2 font-medium text-ink-soft">Masih kosong</p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {occupants.map((o) => (
+            <li key={o.id} className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-ink">{o.nickname}</span>
+                <Badge tone="muted">{o.sex === 'M' ? 'Laki-laki' : 'Perempuan'}</Badge>
+              </div>
+              {o.x_username || o.ig_username ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {o.x_username && (
+                    <a
+                      href={xUrl(o.x_username)}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="focus-ring inline-flex min-h-8 items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2.5 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                    >
+                      X @{o.x_username}
+                    </a>
+                  )}
+                  {o.ig_username && (
+                    <a
+                      href={igUrl(o.ig_username)}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="focus-ring inline-flex min-h-8 items-center rounded-full border border-[var(--line-strong)] bg-[var(--soft)] px-2.5 text-xs font-semibold text-ink hover:bg-[var(--soft-hover)]"
+                    >
+                      IG @{o.ig_username}
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-ink-soft">Sosmed belum diisi</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

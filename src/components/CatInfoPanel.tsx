@@ -20,7 +20,6 @@ export function CatInfoPanel({ category, stats, onFill, hideChip, ctaLabel = 'Is
   const layout = getCategory(category);
   if (!info) return null;
   const total = stats?.total ?? 0;
-  const swap = stats?.swap ?? 0;
 
   return (
     <div className="space-y-5">
@@ -63,9 +62,9 @@ export function CatInfoPanel({ category, stats, onFill, hideChip, ctaLabel = 'Is
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2" aria-live="polite">
-        <Stat value={total} label="Sudah isi" />
-        <Stat value={swap} label="Mau tukar" tone="swap" />
+      <div className="rounded-2xl bg-[var(--soft)] px-3 py-2.5" aria-live="polite">
+        <div className="font-display text-2xl font-semibold tabular-nums text-ink">{total}</div>
+        <div className="text-xs text-ink-soft">Sudah isi di kategori ini</div>
       </div>
 
       {total === 0 && (
@@ -78,15 +77,6 @@ export function CatInfoPanel({ category, stats, onFill, hideChip, ctaLabel = 'Is
       <GoldButton size="lg" className="w-full" onClick={onFill}>
         {ctaLabel}
       </GoldButton>
-    </div>
-  );
-}
-
-function Stat({ value, label, tone }: { value: number; label: string; tone?: 'swap' }) {
-  return (
-    <div className="rounded-2xl bg-[var(--soft)] px-3 py-2.5">
-      <div className={`font-display text-2xl font-semibold tabular-nums ${tone === 'swap' ? 'text-[var(--swap-ink)]' : 'text-ink'}`}>{value}</div>
-      <div className="text-xs text-ink-soft">{label}</div>
     </div>
   );
 }

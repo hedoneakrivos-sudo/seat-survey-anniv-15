@@ -1,7 +1,41 @@
-import { requireSupabase } from './supabase';
+import { requireSupabase, supabaseConfigured } from './supabase';
 import { PUBLIC_COLUMNS, type PublicSeat } from './types';
 import { toPayload, normCode, type SeatFormValues } from './validation';
 import { deviceKey } from './storage';
+import {
+  localDeleteSeat,
+  localFindSeatOwner,
+  localGetCategorySeats,
+  localGetCategoryStats,
+  localGetRowSeats,
+  localGetSeat,
+  localSubmitSeat,
+  localUpdateSeat,
+} from './localStore';
+
+const LOCAL_MODE_KEY = 'anniv15.local_mode';
+
+export function isLocalMode(): boolean {
+  if (!supabaseConfigured) return true;
+  try {
+    return sessionStorage.getItem(LOCAL_MODE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function enableLocalMode(): void {
+  try {
+    sessionStorage.setItem(LOCAL_MODE_KEY, '1');
+  } catch {
+    // abaikan
+  }
+}
+
+export function isNetworkError(err: unknown): boolean {
+  const msg = ((err as { message?: string })?.message ?? String(err)).toLowerCase();
+  return msg.includes('failed to fetch') || msg.includes('network') || msg.includes('fetch failed');
+}
 
 /** Ubah error Postgres/RPC jadi pesan ramah */
 export function friendlyError(err: unknown): string {
@@ -17,8 +51,8 @@ export function friendlyError(err: unknown): string {
   if (msg.includes('ADMIN_AUTH')) return 'Sesi admin habis. Login lagi ya.';
   if (msg.includes('NOT_FOUND')) return 'Data ini sudah nggak ada.';
   if (msg.includes('violates check constraint')) return 'Ada isian yang formatnya nggak valid.';
-  if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network'))
-    return 'Koneksi bermasalah. Cek internet kamu lalu coba lagi.';
+  if (isNetworkError(err))
+    return 'Tidak dapat terhubung ke server database. Cek koneksi internet kamu atau konfigurasi Supabase.';
   return 'Ups, ada yang error. Coba lagi ya.';
 }
 
@@ -29,6 +63,7 @@ export async function findSeatOwner(
   seatNumber: number,
   excludeId?: string,
 ): Promise<PublicSeat | null> {
+  if (isLocalMode()) return localFindSeatOwner(category, gate, rowLabel, seatNumber, excludeId);
   let q = requireSupabase()
     .from('seats_public')
     .select(PUBLIC_COLUMNS)
@@ -46,6 +81,7 @@ export async function findSeatOwner(
 }
 
 export async function getSeat(id: string): Promise<PublicSeat | null> {
+  if (isLocalMode()) return localGetSeat(id);
   const { data, error } = await requireSupabase()
     .from('seats_public')
     .select(PUBLIC_COLUMNS)
@@ -60,6 +96,7 @@ export async function submitSeat(
   editToken: string,
   forceDuplicate: boolean,
 ): Promise<PublicSeat> {
+  if (isLocalMode()) return localSubmitSeat(v, editToken, forceDuplicate);
   const { data, error } = await requireSupabase().rpc('submit_seat', {
     ...toPayload(v),
     p_force_duplicate: forceDuplicate,
@@ -76,6 +113,7 @@ export async function updateSeat(
   v: SeatFormValues,
   forceDuplicate: boolean,
 ): Promise<PublicSeat> {
+  if (isLocalMode()) return localUpdateSeat(id, editToken, v, forceDuplicate);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { p_honeypot, ...rest } = toPayload(v);
   const { data, error } = await requireSupabase().rpc('update_seat', {
@@ -90,6 +128,10 @@ export async function updateSeat(
 }
 
 export async function deleteSeat(id: string, editToken: string): Promise<void> {
+  if (isLocalMode()) {
+    localDeleteSeat(id, editToken);
+    return;
+  }
   const { error } = await requireSupabase().rpc('delete_seat', {
     p_id: id,
     p_edit_token: editToken,
@@ -107,6 +149,7 @@ export function formatSeat(s: { category: number; gate: string; row_label: strin
  * satu row bisa dilayani beberapa gate. Dipakai untuk tetangga & mini peta.
  */
 export async function getRowSeats(category: number, rowLabel: string): Promise<PublicSeat[]> {
+  if (isLocalMode()) return localGetRowSeats(category, rowLabel);
   const { data, error } = await requireSupabase()
     .from('seats_public')
     .select(PUBLIC_COLUMNS)
@@ -126,6 +169,7 @@ export async function getRowSeats(category: number, rowLabel: string): Promise<P
  * Mengembalikan fungsi untuk berhenti berlangganan.
  */
 export function subscribeCategory(category: number, onChange: () => void): () => void {
+  if (isLocalMode()) return () => {};
   const sb = requireSupabase();
   const channel = sb
     .channel(`seats-cat-${category}-${Math.random().toString(36).slice(2, 8)}`)
@@ -148,18 +192,18 @@ export const igUrl = (u: string) => `https://www.instagram.com/${encodeURICompon
  * (ribuan baris) ini ringan. Kalau nanti besar, ganti ke RPC/view agregat.
  */
 export async function getCategoryStats(): Promise<Record<number, { total: number; swap: number }>> {
+  if (isLocalMode()) return localGetCategoryStats();
   const out: Record<number, { total: number; swap: number }> = {};
   const page = 1000;
   for (let from = 0; ; from += page) {
     const { data, error } = await requireSupabase()
       .from('seats_public')
-      .select('category,want_swap')
+      .select('category')
       .range(from, from + page - 1);
     if (error) throw error;
-    for (const r of (data ?? []) as { category: number; want_swap: boolean }[]) {
+    for (const r of (data ?? []) as { category: number }[]) {
       const s = (out[r.category] ??= { total: 0, swap: 0 });
       s.total++;
-      if (r.want_swap) s.swap++;
     }
     if (!data || data.length < page) break;
   }
@@ -168,6 +212,7 @@ export async function getCategoryStats(): Promise<Record<number, { total: number
 
 /** Pantau semua perubahan tabel seats (untuk counter global) */
 export function subscribeAll(onChange: () => void): () => void {
+  if (isLocalMode()) return () => {};
   const sb = requireSupabase();
   const channel = sb
     .channel(`seats-all-${Math.random().toString(36).slice(2, 8)}`)
@@ -180,6 +225,7 @@ export function subscribeAll(onChange: () => void): () => void {
 
 /** Semua entri satu kategori (peta detail per CAT) */
 export async function getCategorySeats(category: number): Promise<PublicSeat[]> {
+  if (isLocalMode()) return localGetCategorySeats(category);
   const out: PublicSeat[] = [];
   const page = 1000;
   for (let from = 0; ; from += page) {
