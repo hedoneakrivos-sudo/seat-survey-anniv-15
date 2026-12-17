@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SeatmapInteractive } from '../components/SeatmapInteractive';
 import { CategorySeatMap } from '../components/CategorySeatMap';
 import { CatCounters } from '../components/CatCounters';
@@ -86,23 +86,39 @@ function MapView({
 
   return (
     <div className="space-y-6">
-      <header>
-        <p className="text-pixel text-xs text-[var(--on-sky-soft)]">{EVENT.subtitle}</p>
-        <h1 className="title-3d mt-1.5 text-3xl sm:text-4xl">
-          Pilih CAT kamu
-        </h1>
-        <p className="mt-2 text-sm text-[var(--on-sky-soft)] sm:text-base">
-          Tap zona di denah, lalu isi seat kamu.
-          {status === 'ok' && totalAll > 0 && (
-            <>
-              {' '}
-              <span className="whitespace-nowrap font-semibold text-[var(--on-sky)]">{totalAll} orang</span> sudah isi.
-            </>
-          )}
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-ink">
+            <span>{EVENT.subtitle}</span>
+            <span aria-hidden>·</span>
+            <span>19 Des 2026</span>
+          </p>
+          <h1 className="title-3d mt-2.5 text-3xl sm:text-5xl">
+            Ayo Senyumlah, pilih CAT kamu
+          </h1>
+          <p className="mt-2 max-w-[60ch] text-sm text-[var(--on-sky-soft)] sm:text-base">
+            Ketuk zona di denah untuk cek kursi terisi dan hubungi teman sebelahmu lewat sosmed.
+            {status === 'ok' && totalAll > 0 && (
+              <>
+                {' '}
+                <span className="whitespace-nowrap font-semibold text-[var(--on-sky)]">{totalAll} orang</span> sudah mengisi.
+              </>
+            )}
+          </p>
+        </div>
       </header>
 
       {status === 'error' && <Notice tone="warn">Angka pengisi belum bisa dimuat. Peta tetap bisa dipakai.</Notice>}
+
+      {/* CTA utama terpusat agar mudah ditemukan */}
+      <div className="flex justify-center">
+        <Link
+          to={selected ? `/isi?cat=${selected}` : '/isi'}
+          className="focus-ring inline-flex min-h-12 items-center justify-center rounded-full bg-gold-400 px-8 py-3 text-base font-bold tracking-wide text-gold-ink shadow-[0_8px_22px_-8px_rgb(232_168_0_/_0.75)] transition-[background-color,transform] duration-150 hover:bg-gold-300 active:scale-[0.98]"
+        >
+          {selected ? `ISI SEAT (CAT ${selected})` : 'ISI SEAT'}
+        </Link>
+      </div>
 
       {/* counter live per CAT */}
       <CatCounters stats={stats} selected={selected} onSelect={select} loading={status === 'loading'} />
@@ -124,8 +140,7 @@ function MapView({
             </div>
             {view === 'venue' && (
               <Toggle on={heatmap} onClick={() => setHeatmap((v) => !v)} label="Mode heatmap">
-                <span aria-hidden>🔥</span>
-                <span className="hidden sm:inline">Heatmap</span>
+                <span>Heatmap</span>
               </Toggle>
             )}
           </div>
@@ -176,7 +191,7 @@ function MapView({
                     onClick={() => setView('detail')}
                     className="focus-ring mt-2 min-h-11 w-full rounded-full border border-[var(--soft-border)] bg-[var(--soft)] text-sm font-medium text-ink transition-colors hover:bg-[var(--soft-hover)]"
                   >
-                    🪑 Lihat kursi CAT {selected}
+                    Lihat kursi CAT {selected}
                   </button>
                 )}
               </>

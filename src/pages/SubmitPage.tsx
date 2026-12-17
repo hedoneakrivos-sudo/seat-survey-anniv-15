@@ -201,14 +201,16 @@ export default function SubmitPage() {
 
   const header = (
     <header>
-      <p className="text-pixel text-xs text-[var(--on-sky-soft)]">{EVENT.subtitle}</p>
-      <h1 id="form-title" className="title-3d mt-1.5 text-3xl sm:text-4xl">
+      <p className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-ink">
+        <span>{EVENT.subtitle}</span>
+        <span aria-hidden>·</span>
+        <span>{EVENT.venue}</span>
+      </p>
+      <h1 id="form-title" className="title-3d mt-2.5 text-3xl sm:text-5xl">
         Kamu duduk di mana?
       </h1>
-      <p className="mt-2 text-sm text-[var(--on-sky-soft)] sm:text-base">Pilih CAT di denah, lalu isi seat kamu.</p>
-      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-medium text-ink">
-        <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden />
-        {EVENT.venue} · {EVENT.dateLabel}
+      <p className="mt-2 max-w-[60ch] text-sm text-[var(--on-sky-soft)] sm:text-base">
+        Pilih CAT di denah, isi detail seat dan sosmed kamu, lalu langsung lihat siapa di kiri dan kananmu.
       </p>
     </header>
   );

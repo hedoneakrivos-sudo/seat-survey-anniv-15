@@ -145,10 +145,10 @@ export default function SeatPage() {
         {isMine && (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
             <Button variant="secondary" onClick={() => navigate(`/seat/${id}/edit`)}>
-              ✏️ Edit seat saya
+              Edit seat
             </Button>
             <Button variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setConfirmDelete(true)}>
-              🗑️ Hapus data saya
+              Hapus data
             </Button>
           </div>
         )}
@@ -156,7 +156,7 @@ export default function SeatPage() {
 
       {/* Tetangga */}
       <section aria-labelledby="neighbors-title">
-        <h2 id="neighbors-title" className="title-3d mb-3 mt-6 text-2xl">
+        <h2 id="neighbors-title" className="title-ink mb-3 mt-6 text-2xl">
           Siapa di sebelahmu?
         </h2>
         {row.status === 'loading' || row.status === 'idle' ? (
@@ -244,7 +244,7 @@ export default function SeatPage() {
           to={`/?cat=${live.category}&view=detail`}
           className="focus-ring inline-flex min-h-12 items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-5 font-semibold text-ink"
         >
-          👯 Cari teman satu CAT
+          Lihat teman satu CAT
         </RouterLink>
       </div>
 
@@ -277,9 +277,21 @@ export default function SeatPage() {
         onClose={() => setNeighborPopupOpen(false)}
         title="Seat kamu sudah tercatat!"
         actions={
-          <Button onClick={() => setNeighborPopupOpen(false)} data-autofocus className="w-full sm:w-auto">
-            Lihat detail seat
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setNeighborPopupOpen(false);
+                navigate(`/?cat=${live.category}&view=detail`);
+              }}
+              className="w-full sm:w-auto"
+            >
+              Lihat denah
+            </Button>
+            <Button onClick={() => setNeighborPopupOpen(false)} data-autofocus className="w-full sm:w-auto">
+              Lihat detail seat
+            </Button>
+          </>
         }
       >
         <div className="space-y-4">
