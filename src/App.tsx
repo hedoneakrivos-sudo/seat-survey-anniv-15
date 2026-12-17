@@ -25,36 +25,45 @@ export default function App() {
         Langsung ke konten
       </a>
 
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
-        <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full pl-2 pr-1.5">
-          <Link to="/" aria-label={`${EVENT.title} Seat Survey, beranda`} className="focus-ring flex min-w-0 items-center gap-2.5 rounded-full pr-1 sm:pr-2">
-            <SmileLoader className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" spin={false} />
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-base font-semibold text-ink">{EVENT.title}</span>
-              <span className="hidden truncate text-xs text-ink-soft min-[430px]:block">
-                Seat Survey · <Countdown className="font-medium text-[var(--link)]" />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[var(--sky-top)]/75 backdrop-blur-md dark:border-white/[0.06] dark:bg-[var(--sky-top)]/80">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link
+            to="/"
+            aria-label={`${EVENT.title} Seat Survey, beranda`}
+            className="focus-ring flex min-w-0 items-center gap-2.5 rounded-lg py-1"
+          >
+            <SmileLoader className="h-7 w-7 shrink-0" spin={false} />
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate text-sm font-semibold tracking-tight text-[var(--on-sky)] sm:text-base">
+                {EVENT.title}
+              </span>
+              <span className="hidden truncate text-xs text-[var(--on-sky-soft)] min-[440px]:inline">
+                <Countdown className="font-medium text-gold-300" />
               </span>
             </span>
           </Link>
-          <div className="flex shrink-0 items-center gap-1">
-          <nav aria-label="Navigasi utama" className="flex gap-1">
-            {nav.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.end}
-                className={({ isActive }) =>
-                  cx(
-                    'focus-ring inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors sm:px-3.5',
-                    isActive ? 'bg-gold-400 text-gold-ink' : 'text-ink-soft hover:bg-[var(--soft)] hover:text-ink',
-                  )
-                }
-              >
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-          <ThemeToggle theme={theme} onToggle={toggle} />
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-2">
+              {nav.map((n) => (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end={n.end}
+                  className={({ isActive }) =>
+                    cx(
+                      'focus-ring relative inline-flex min-h-10 items-center whitespace-nowrap px-2.5 text-sm transition-colors duration-200',
+                      isActive
+                        ? 'font-semibold text-[var(--on-sky)] after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-gold-400'
+                        : 'font-medium text-[var(--on-sky-soft)] hover:text-[var(--on-sky)]',
+                    )
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              ))}
+            </nav>
+            <ThemeToggle theme={theme} onToggle={toggle} />
           </div>
         </div>
       </header>
@@ -86,7 +95,7 @@ function ThemeToggle({ theme, onToggle }: { theme: 'light' | 'dark'; onToggle: (
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className="focus-ring grid h-10 w-10 place-items-center rounded-full text-ink-soft transition-colors hover:bg-[var(--soft)] hover:text-ink"
+      className="focus-ring grid h-9 w-9 place-items-center rounded-full text-[var(--on-sky-soft)] transition-colors hover:bg-white/10 hover:text-[var(--on-sky)]"
     >
       {dark ? (
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
