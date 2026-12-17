@@ -86,17 +86,17 @@ function MapView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-ink">
             <span>{EVENT.subtitle}</span>
             <span aria-hidden>·</span>
-            <span>19 Des 2026</span>
+            <span>19 Des 2026 · Graha Unesa</span>
           </p>
           <h1 className="title-3d mt-2.5 text-3xl sm:text-5xl">
             Ayo Senyumlah, pilih CAT kamu
           </h1>
-          <p className="mt-2 max-w-[60ch] text-sm text-[var(--on-sky-soft)] sm:text-base">
+          <p className="mt-2 max-w-[58ch] text-sm text-[var(--on-sky-soft)] sm:text-base">
             Ketuk zona di denah untuk cek kursi terisi dan hubungi teman sebelahmu lewat sosmed.
             {status === 'ok' && totalAll > 0 && (
               <>
@@ -106,6 +106,9 @@ function MapView({
             )}
           </p>
         </div>
+
+        {/* Elemen poster: emblem Ayo Senyumlah + balon senyum */}
+        <PosterAccent />
       </header>
 
       {status === 'error' && <Notice tone="warn">Angka pengisi belum bisa dimuat. Peta tetap bisa dipakai.</Notice>}
@@ -297,5 +300,61 @@ function ViewTab({
     >
       {children}
     </button>
+  );
+}
+
+/** Aksen visual terinspirasi poster: logo Ayo Senyumlah + balon senyum mengambang */
+function PosterAccent() {
+  return (
+    <div
+      className="relative mx-auto flex items-center gap-3 rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06] md:mx-0"
+      aria-hidden
+    >
+      {/* Balon kuning senyum */}
+      <svg className="animate-float-slow h-14 w-11 shrink-0" viewBox="0 0 44 58" fill="none">
+        <ellipse cx="22" cy="20" rx="17" ry="19" fill="#ffd23f" stroke="#2c1e00" strokeWidth="1.5" />
+        <path d="M15 16c1-2 3-2 4 0M25 16c1-2 3-2 4 0" stroke="#2c1e00" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M15 24c3 4 11 4 14 0" stroke="#2c1e00" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M22 39l-2 4h4l-2-4z" fill="#ffd23f" stroke="#2c1e00" strokeWidth="1.2" />
+        <path d="M22 43c2 5-3 9 1 14" stroke="var(--on-sky)" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+
+      {/* Logo teks Ayo Senyumlah */}
+      <div className="leading-none">
+        <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--on-sky-soft)]">
+          JKT48 15th Anniv
+        </span>
+        <span className="mt-0.5 flex items-center gap-1 text-xl font-bold tracking-tight text-gold-300 drop-shadow-[0_2px_0_rgba(44,30,0,0.45)] sm:text-2xl">
+          AYO
+          <svg className="inline-block h-5 w-5" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10.5" fill="#ffd23f" stroke="#2c1e00" strokeWidth="1.6" />
+            <circle cx="8.8" cy="10" r="1.2" fill="#2c1e00" />
+            <circle cx="15.2" cy="10" r="1.2" fill="#2c1e00" />
+            <path d="M8 14c2 2.8 6 2.8 8 0" stroke="#2c1e00" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span className="block text-lg font-bold tracking-tight text-gold-300 drop-shadow-[0_2px_0_rgba(44,30,0,0.45)] sm:text-xl">
+          SENYUMLAH
+        </span>
+      </div>
+
+      {/* Balon hijau & pink kecil */}
+      <div className="flex flex-col gap-1">
+        <svg className="animate-float-slow h-9 w-7" style={{ animationDelay: '-1.8s' }} viewBox="0 0 32 42" fill="none">
+          <ellipse cx="16" cy="14" rx="11" ry="13" fill="#57bc3c" stroke="#102a08" strokeWidth="1.3" />
+          <circle cx="12.5" cy="12" r="1" fill="#102a08" />
+          <circle cx="19.5" cy="12" r="1" fill="#102a08" />
+          <path d="M12 16.5c2 2.2 6 2.2 8 0" stroke="#102a08" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M16 27c-1 4 2 8-1 13" stroke="var(--on-sky)" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+        <svg className="animate-float-slow h-8 w-6 self-end" style={{ animationDelay: '-3.4s' }} viewBox="0 0 28 36" fill="none">
+          <ellipse cx="14" cy="12" rx="10" ry="11" fill="#ff56af" stroke="#3b0724" strokeWidth="1.3" />
+          <circle cx="11" cy="10.5" r="1" fill="#3b0724" />
+          <circle cx="17" cy="10.5" r="1" fill="#3b0724" />
+          <path d="M10.5 14.5c1.8 2 5.2 2 7 0" stroke="#3b0724" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M14 23c1 4-2 7 1 11" stroke="var(--on-sky)" strokeWidth="1.1" strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
   );
 }
