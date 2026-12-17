@@ -85,7 +85,7 @@ function MapView({
   const myCatSeat = selected && mySeatRow?.category === selected ? mySeatRow : null;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <header className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gold-ink">
@@ -127,7 +127,7 @@ function MapView({
       <CatCounters stats={stats} selected={selected} onSelect={select} loading={status === 'loading'} />
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="flex items-center gap-2">
             <div
               role="tablist"

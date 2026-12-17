@@ -119,7 +119,7 @@ export default function SeatPage() {
   const seatOwnerCount = row.seats.filter((s) => s.seat_number === live.seat_number).length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4">
       <SmileConfetti run={celebrate} />
       {flash && <Notice tone="info">{flash}</Notice>}
 
@@ -199,7 +199,7 @@ export default function SeatPage() {
 
       {/* Mini peta */}
       {layout && (
-        <section aria-labelledby="minimap-title" className="space-y-3">
+        <section aria-labelledby="minimap-title" className="min-w-0 space-y-3">
           <Card>
             <h2 id="minimap-title" className="mb-3 font-display font-semibold text-lg text-ink">
               Posisi kamu di Row {live.row_label}

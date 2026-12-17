@@ -61,11 +61,11 @@ export function RowMiniMap({ layout, rowLabel, mySeat, seats, onPickSeat, select
   const pickedOccupants = activeSeat != null ? (bySeat.get(activeSeat) ?? []) : [];
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
         ↑ Arah panggung
       </div>
-      <div ref={scroller} className="overflow-x-auto pb-1.5" tabIndex={0} aria-label={`Peta Row ${rowLabel}, bisa digeser`}>
+      <div ref={scroller} className="w-full max-w-full overflow-x-auto pb-1.5" tabIndex={0} aria-label={`Peta Row ${rowLabel}, bisa digeser`}>
         <div className="mx-auto flex w-max items-end gap-4 px-1">
           {blocks.map((seatsInBlock, bi) => (
             <div key={bi} className="flex flex-col items-center gap-1.5">

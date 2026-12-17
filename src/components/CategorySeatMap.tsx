@@ -145,7 +145,7 @@ export function CategorySeatMap({
   const toPts = (p: [number, number][]) => p.map((q) => q.join(',')).join(' ');
 
   return (
-    <div className={cx('relative', className)}>
+    <div className={cx('relative min-w-0 max-w-full', className)}>
       {/* Pilih baris cepat (ramah mobile) */}
       <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Pilih baris">
         <span className="shrink-0 text-xs font-medium text-ink-soft">Row:</span>

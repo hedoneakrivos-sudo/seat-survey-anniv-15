@@ -223,7 +223,7 @@ export default function SubmitPage() {
   // ---------------- mobile: peta di atas, form di bawah ----------------
   if (!isDesktop) {
     return (
-      <section aria-labelledby="form-title" className="space-y-4">
+      <section aria-labelledby="form-title" className="min-w-0 space-y-4">
         {header}
         <div className="space-y-2">{notices}</div>
         {map}
