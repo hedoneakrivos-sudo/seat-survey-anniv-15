@@ -406,8 +406,8 @@ export function CategorySeatMap({
         )}
       </div>
 
-      <p className="mt-1 text-xs text-ink-soft">
-        Denah tampak atas sesuai seatplan (posisi kursi perkiraan) · {layout.rows.length} baris · {layout.capacity} kursi
+      <p className="mt-1.5 text-xs text-ink-soft">
+        <strong className="font-semibold text-ink">Disclaimer:</strong> susunan seat hanya perkiraan, bukan posisi pasti · {layout.rows.length} baris · {layout.capacity} kursi
         {picked ? ` · ${SEAT_STATE_LABEL[seatState(pickedList, false)]}` : ''}
       </p>
     </div>

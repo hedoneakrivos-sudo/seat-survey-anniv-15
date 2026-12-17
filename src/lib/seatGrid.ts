@@ -20,6 +20,8 @@ import { visualBlocks } from './layout';
 export type Pt = [number, number];
 
 const SEAT_MAX = 9;
+/** Kategori yang barisnya lurus menghadap panggung utama (kanan) */
+const STRAIGHT_CATS = new Set([1, 2, 3, 5]);
 
 export interface GridSeat {
   row: string;
@@ -381,6 +383,10 @@ export function buildSeatGrid(layout: CategoryLayout): SeatGrid {
   const zs = zones.map((z) => zoneSamples(z, island, step, inset, radial));
   const halfBand = 0.25 / nRows;
 
+  if (STRAIGHT_CATS.has(layout.category)) {
+    return buildStraightGrid(layout, zones, stage, island, inset, unit);
+  }
+
   const seats: GridSeat[] = [];
   const rows: GridRow[] = [];
   layout.rows.forEach((row, ri) => {
@@ -426,6 +432,128 @@ export function buildSeatGrid(layout: CategoryLayout): SeatGrid {
 
   const seat = sizeSeats(seats);
   return finish({ seats, rows }, zones, stage, island, seat);
+}
+
+/**
+ * Susun kursi dalam baris vertikal lurus menghadap panggung utama (kanan, +x).
+ * Row A paling kanan (terdekat ke panggung utama), baris berikutnya ke kiri (-x).
+ */
+function buildStraightGrid(
+  layout: CategoryLayout,
+  zones: Pt[][],
+  stage: Pt[],
+  island: Pt,
+  inset: number,
+  unit: number,
+): SeatGrid {
+  const nRows = layout.rows.length;
+  // cari rentang x efektif tempat irisan vertikal berada di dalam poligon
+  let xMin = Infinity;
+  let xMax = -Infinity;
+  for (const z of zones) {
+    for (const [px] of z) {
+      xMin = Math.min(xMin, px);
+      xMax = Math.max(xMax, px);
+    }
+  }
+  const lo = xMin + inset * 1.4;
+  const hi = xMax - inset * 1.4;
+
+  // sampel irisan vertikal di sepanjang [lo, hi] agar tidak jatuh di celah antar-zona
+  // dan sebaran baris proporsional dengan tinggi area yang tersedia
+  const N_SAMPLE = 300;
+  const samples: { x: number; h: number }[] = [];
+  let cumH = 0;
+  for (let i = 0; i <= N_SAMPLE; i++) {
+    const x = hi - (i / N_SAMPLE) * Math.max(1, hi - lo);
+    let h = 0;
+    for (const poly of zones) {
+      for (const [y0, y1] of verticalSlices(poly, x, inset)) h += y1 - y0;
+    }
+    if (h >= unit * 1.5) {
+      cumH += h;
+      samples.push({ x, h: cumH });
+    }
+  }
+
+  const pickX = (ri: number): number => {
+    if (!samples.length) return hi - ((ri + 0.5) / nRows) * Math.max(1, hi - lo);
+    const target = ((ri + 0.5) / nRows) * cumH;
+    const found = samples.find((s) => s.h >= target);
+    return found ? found.x : samples[samples.length - 1].x;
+  };
+
+  const seats: GridSeat[] = [];
+  const rows: GridRow[] = [];
+
+  layout.rows.forEach((row, ri) => {
+    const x = pickX(ri);
+    const segs: { line: Pt[]; zone: number }[] = [];
+    zones.forEach((poly, zi) => {
+      for (const [y0, y1] of verticalSlices(poly, x, inset)) {
+        segs.push({ line: [[x, y0], [x, y1]], zone: zi });
+      }
+    });
+
+    const need = row.blocks.reduce((a, b) => a + b, 0);
+    const lens = segs.map((s) => polylineLength(s.line));
+    const usable = lens.map((L) => (L >= unit * 0.6 ? L : 0));
+    const counts = apportion(need, usable.some((L) => L > 0) ? usable : lens);
+
+    const pts: { p: Pt; zone: number }[] = [];
+    segs.forEach((sg, i) => {
+      for (const p of resampleAlong(sg.line, counts[i])) pts.push({ p, zone: sg.zone });
+    });
+    // menghadap panggung utama (+x): kiri penonton = atas (-y), kanan = bawah (+y)
+    pts.sort((a, b) => a.p[1] - b.p[1]);
+
+    const order = visualBlocks(row, layout.numbering).flat();
+    const path: Pt[][] = [];
+    let curZone = -1;
+    pts.forEach(({ p, zone }, k) => {
+      const n = order[k];
+      if (n === undefined) return;
+      seats.push({ row: row.label, n, x: p[0], y: p[1], angle: 90, block: zone, size: 0 });
+      if (zone !== curZone) {
+        path.push([]);
+        curZone = zone;
+      }
+      path[path.length - 1].push(p);
+    });
+
+    const first = pts[0]?.p;
+    const last = pts[pts.length - 1]?.p;
+    rows.push({
+      row: row.label,
+      left: first ? [first[0], first[1] - unit * 1.2] : [x, 0],
+      right: last ? [last[0], last[1] + unit * 1.2] : [x, 0],
+      path,
+    });
+  });
+
+  const seat = sizeSeats(seats);
+  return finish({ seats, rows }, zones, stage, island, seat);
+}
+
+/** Iris poligon secara vertikal pada x, mengembalikan rentang [y0, y1] di dalam poligon setelah inset */
+function verticalSlices(poly: Pt[], x: number, inset: number): [number, number][] {
+  const ys: number[] = [];
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [x1, y1] = poly[j];
+    const [x2, y2] = poly[i];
+    if ((x1 <= x && x2 > x) || (x2 <= x && x1 > x)) {
+      const t = (x - x1) / (x2 - x1);
+      ys.push(y1 + t * (y2 - y1));
+    }
+  }
+  ys.sort((a, b) => a - b);
+  const out: [number, number][] = [];
+  for (let k = 0; k + 1 < ys.length; k += 2) {
+    const y0 = ys[k] + inset;
+    const y1 = ys[k + 1] - inset;
+    if (y1 > y0 + 0.5) out.push([y0, y1]);
+  }
+  return out;
 }
 
 /** Tetapkan `size` tiap kursi; kembalikan ukuran patokan (mayoritas kursi). */

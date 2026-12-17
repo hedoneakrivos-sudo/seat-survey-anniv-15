@@ -35,11 +35,19 @@ describe.each(SEAT_LAYOUT.map((l) => [l.name, l] as const))('denah 2D %s', (_, l
   });
 
   it('Row A paling dekat panggung, baris belakang makin jauh', () => {
-    const dist = layout.rows.map((r) => {
+    const straight = [1, 2, 3, 5].includes(layout.category);
+    const metric = layout.rows.map((r) => {
       const ss = g.seats.filter((s) => s.row === r.label);
+      if (straight) {
+        // panggung utama di kanan (+x): Row A punya x terbesar, baris belakang makin kecil
+        return ss.reduce((a, s) => a + s.x, 0) / ss.length;
+      }
       return ss.reduce((a, s) => a + Math.hypot(s.x - g.island[0], s.y - g.island[1]), 0) / ss.length;
     });
-    for (let i = 1; i < dist.length; i++) expect(dist[i]).toBeGreaterThan(dist[i - 1]);
+    for (let i = 1; i < metric.length; i++) {
+      if (straight) expect(metric[i]).toBeLessThan(metric[i - 1]);
+      else expect(metric[i]).toBeGreaterThan(metric[i - 1]);
+    }
   });
 
   it('satu garis panduan per baris', () => {

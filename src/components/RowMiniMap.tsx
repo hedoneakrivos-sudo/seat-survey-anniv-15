@@ -163,6 +163,9 @@ export function RowMiniMap({ layout, rowLabel, mySeat, seats, onPickSeat, select
       )}
 
       <Legend />
+      <p className="text-xs text-ink-soft">
+        <strong className="font-semibold text-ink">Disclaimer:</strong> susunan seat hanya perkiraan, bukan posisi pasti.
+      </p>
     </div>
   );
 }
