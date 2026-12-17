@@ -425,7 +425,7 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
           {isDesktop && <legend className="mb-3 font-display font-semibold text-lg text-ink">💬 {STEP_TITLES[2]}</legend>}
 
           <p className="text-sm text-ink-soft">
-            Isi minimal salah satu sosmed supaya teman sebelahan kamu bisa langsung menghubungi.
+            Opsional — isi jika ingin teman sebelahan bisa menghubungi kamu.
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
