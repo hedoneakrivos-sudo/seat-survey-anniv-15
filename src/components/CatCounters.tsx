@@ -18,7 +18,7 @@ interface Props {
 export function CatCounters({ stats, selected, onSelect, loading }: Props) {
   return (
     <ul
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+      className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
       aria-label="Jumlah pengisi per kategori"
       aria-busy={loading || undefined}
     >

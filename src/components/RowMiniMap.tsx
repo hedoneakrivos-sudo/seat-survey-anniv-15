@@ -65,7 +65,7 @@ export function RowMiniMap({ layout, rowLabel, mySeat, seats, onPickSeat, select
       <div className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
         ↑ Arah panggung
       </div>
-      <div ref={scroller} className="w-full max-w-full overflow-x-auto pb-1.5" tabIndex={0} aria-label={`Peta Row ${rowLabel}, bisa digeser`}>
+      <div ref={scroller} className="relative w-full max-w-full overflow-x-auto pb-1.5" tabIndex={0} aria-label={`Peta Row ${rowLabel}, bisa digeser`}>
         <div className="mx-auto flex w-max items-end gap-4 px-1">
           {blocks.map((seatsInBlock, bi) => (
             <div key={bi} className="flex flex-col items-center gap-1.5">
@@ -75,24 +75,22 @@ export function RowMiniMap({ layout, rowLabel, mySeat, seats, onPickSeat, select
                   const st = stateOf(n);
                   const who = bySeat.get(n)?.map((s) => s.nickname).join(', ');
                   const isPicked = activeSeat === n;
+                  const label = `No. ${n}, ${labels[st]}${who && st !== 'mine' ? `: ${who}` : ''}`;
                   return (
                     <li key={n} ref={mySeat != null && n === mySeat ? mine : undefined}>
                       <button
                         type="button"
                         onClick={() => handleTap(n)}
                         title={who ? `No. ${n}: ${who}` : `No. ${n}: kosong`}
+                        aria-label={label}
                         aria-pressed={isPicked}
                         className={cx(
-                          'focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-semibold tabular-nums transition-transform duration-150 active:scale-95',
+                          'focus-ring relative grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-semibold tabular-nums transition-transform duration-150 active:scale-95',
                           styles[st],
                           isPicked && 'ring-2 ring-gold-400 ring-offset-2 ring-offset-[var(--surface-2)]',
                         )}
                       >
                         <span aria-hidden>{n}</span>
-                        <span className="sr-only">
-                          No. {n}, {labels[st]}
-                          {who && st !== 'mine' ? `: ${who}` : ''}
-                        </span>
                       </button>
                     </li>
                   );

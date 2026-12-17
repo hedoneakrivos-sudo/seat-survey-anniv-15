@@ -25,8 +25,8 @@ export function Sheet({ open, onClose, title, children, actions }: Props) {
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const prevOverflowY = document.body.style.overflowY;
+    document.body.style.overflowY = 'hidden';
     (
       panel.current?.querySelector<HTMLElement>('[data-autofocus]') ??
       panel.current?.querySelector<HTMLElement>(FOCUSABLE)
@@ -51,7 +51,7 @@ export function Sheet({ open, onClose, title, children, actions }: Props) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflowY = prevOverflowY;
       opener?.focus?.();
     };
   }, [open]);
@@ -65,7 +65,7 @@ export function Sheet({ open, onClose, title, children, actions }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[calc(100vw-2rem)] animate-pop-in rounded-3xl border border-[var(--chip-border)] bg-[var(--surface-2)] p-5 shadow-lift sm:max-w-md"
+        className="relative w-full max-w-[min(28rem,calc(100%-2rem))] animate-pop-in rounded-3xl border border-[var(--chip-border)] bg-[var(--surface-2)] p-5 shadow-lift"
         style={{ maxHeight: 'min(90dvh, 760px)', overflowY: 'auto' }}
       >
         <h2 id={titleId} className="font-display text-xl font-semibold text-ink">

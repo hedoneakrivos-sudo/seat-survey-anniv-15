@@ -60,10 +60,10 @@ export function ReportButton({ seatId, nickname, className }: { seatId: string; 
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label={`Laporkan entri ${nickname}`}
         className={cx('focus-ring rounded-full px-1.5 text-xs font-bold text-ink-soft underline hover:text-red-700 dark:hover:text-red-300', className)}
       >
         Laporkan
-        <span className="sr-only"> entri {nickname}</span>
       </button>
       <Sheet
         open={open}

@@ -35,7 +35,7 @@ export function CatInfoPanel({ category, stats, onFill, hideChip, ctaLabel = 'Is
         </div>
       )}
 
-      <div>
+      <div className="relative">
         <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">Harga tiket</p>
         <ul className="mt-2 divide-y divide-[var(--line)]">
           {info.prices.map((p) => (

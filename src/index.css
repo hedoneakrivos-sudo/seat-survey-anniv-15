@@ -186,6 +186,7 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  max-width: 100%;
   overflow-x: clip;
 }
 .theme-anim, .theme-anim * { transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease !important; }
@@ -194,6 +195,7 @@ body {
   font-family: var(--font-sans);
   color: var(--ink);
   min-height: 100dvh;
+  max-width: 100%;
   overflow-x: clip;
   line-height: 1.55;
   background-color: var(--canvas);

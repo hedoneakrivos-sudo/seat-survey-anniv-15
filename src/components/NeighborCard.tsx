@@ -100,10 +100,10 @@ export function SocialLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer nofollow"
+      aria-label={`${label} (buka di tab baru)`}
       className="focus-ring inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-3.5 text-sm font-semibold text-ink hover:bg-[var(--surface-2)]"
     >
       {label}
-      <span className="sr-only"> (buka di tab baru)</span>
     </a>
   );
 }

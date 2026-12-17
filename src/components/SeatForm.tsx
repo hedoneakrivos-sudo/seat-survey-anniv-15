@@ -177,7 +177,7 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
   const gateIsSelect = !!layout && layout.gates.length > 0;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
       {/* Progress wizard (mobile) */}
       {!isDesktop && (
         <div>
@@ -198,7 +198,7 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
       )}
 
       {/* Honeypot: tidak terlihat oleh manusia */}
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden className="sr-only">
         <label htmlFor="f-website">Website</label>
         <input
           id="f-website"

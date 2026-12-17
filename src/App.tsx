@@ -16,7 +16,7 @@ export default function App() {
     ...(mine ? [{ to: `/seat/${mine.id}`, label: 'Seatku', end: false }] : []),
   ];
   return (
-    <div className="flex min-h-dvh w-full flex-col overflow-x-clip">
+    <div className="relative flex min-h-dvh w-full flex-col overflow-x-clip">
       <SkyBackdrop />
       <a
         href="#main"
