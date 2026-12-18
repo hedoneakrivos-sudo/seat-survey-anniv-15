@@ -10,7 +10,7 @@
  * kuota dibagi rata ke beberapa baris (baris belakang sedikit lebih
  * panjang), lalu tiap baris dibagi ke blok sesuai bentuk zona di denah.
  * Totalnya dijamin sama dengan kuota (lihat seatLayout.test.ts).
- * Gate masih DUMMY.
+ * Gate sesuai informasi Open Gate.
  *
  * Cara baca:
  * - `gates`      : gate yang melayani kategori tsb.
@@ -51,7 +51,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // 2 potongan kecil di samping stage
     category: 1,
     name: 'CAT 1',
-    gates: ['1', '2'],
+    gates: ['VIP'],
     numbering: 'ltr',
     blockNames: ['Kiri', 'Kanan'],
     capacity: 60,
@@ -66,7 +66,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // 2 blok di kiri-kanan island stage
     category: 2,
     name: 'CAT 2',
-    gates: ['1', '2', '3'],
+    gates: ['VIP'],
     numbering: 'ltr',
     blockNames: ['Kiri Island', 'Kanan Island'],
     capacity: 356,
@@ -86,7 +86,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // floor depan + potongan atas + potongan kanan bawah
     category: 3,
     name: 'CAT 3',
-    gates: ['2', '3', '4'],
+    gates: ['VIP'],
     numbering: 'ltr',
     blockNames: ['Atas', 'Tengah', 'Kanan Bawah'],
     capacity: 552,
@@ -110,7 +110,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // tribun melengkung atas & kanan bawah
     category: 4,
     name: 'CAT 4',
-    gates: ['4', '5'],
+    gates: ['B1', 'A1'],
     numbering: 'ltr',
     blockNames: ['Atas', 'Kanan Bawah'],
     capacity: 746,
@@ -132,7 +132,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // area melengkung mengelilingi floor (lorong diasumsikan)
     category: 5,
     name: 'CAT 5',
-    gates: ['5', '6'],
+    gates: ['VIP'],
     numbering: 'ltr',
     blockNames: ['Kiri', 'Tengah', 'Kanan'],
     capacity: 596,
@@ -152,7 +152,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // tribun melengkung kiri-bawah (lorong diasumsikan)
     category: 6,
     name: 'CAT 6',
-    gates: ['6', '7'],
+    gates: ['B1', 'A1'],
     numbering: 'ltr',
     blockNames: ['Kiri', 'Tengah', 'Kanan'],
     capacity: 718,
@@ -178,7 +178,7 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     // pinggiran tribun, porsi blok mengikuti luas zona di denah
     category: 7,
     name: 'CAT 7',
-    gates: ['7', '8'],
+    gates: ['B1', 'A1'],
     numbering: 'ltr',
     blockNames: ['Atas Kiri', 'Bawah Kiri', 'Bawah'],
     capacity: 212,

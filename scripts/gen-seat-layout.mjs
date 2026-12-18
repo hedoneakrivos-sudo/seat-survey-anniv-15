@@ -46,13 +46,13 @@ for (const [cat, total, n, spread, ratios] of SPEC) {
 // ---------- tulis seatLayout.ts ----------
 import { writeFileSync } from 'node:fs';
 const META = {
-  1: { gates: ['1', '2'], blocks: ['Kiri', 'Kanan'], note: '2 potongan kecil di samping stage' },
-  2: { gates: ['1', '2', '3'], blocks: ['Kiri Island', 'Kanan Island'], note: '2 blok di kiri-kanan island stage' },
-  3: { gates: ['2', '3', '4'], blocks: ['Atas', 'Tengah', 'Kanan Bawah'], note: 'floor depan + potongan atas + potongan kanan bawah' },
-  4: { gates: ['4', '5'], blocks: ['Atas', 'Kanan Bawah'], note: 'tribun melengkung atas & kanan bawah' },
-  5: { gates: ['5', '6'], blocks: ['Kiri', 'Tengah', 'Kanan'], note: 'area melengkung mengelilingi floor (lorong diasumsikan)' },
-  6: { gates: ['6', '7'], blocks: ['Kiri', 'Tengah', 'Kanan'], note: 'tribun melengkung kiri-bawah (lorong diasumsikan)' },
-  7: { gates: ['7', '8'], blocks: ['Atas Kiri', 'Bawah Kiri', 'Bawah'], note: 'pinggiran tribun, porsi blok mengikuti luas zona di denah' },
+  1: { gates: ['VIP'], blocks: ['Kiri', 'Kanan'], note: '2 potongan kecil di samping stage' },
+  2: { gates: ['VIP'], blocks: ['Kiri Island', 'Kanan Island'], note: '2 blok di kiri-kanan island stage' },
+  3: { gates: ['VIP'], blocks: ['Atas', 'Tengah', 'Kanan Bawah'], note: 'floor depan + potongan atas + potongan kanan bawah' },
+  4: { gates: ['B1', 'A1'], blocks: ['Atas', 'Kanan Bawah'], note: 'tribun melengkung atas & kanan bawah' },
+  5: { gates: ['VIP'], blocks: ['Kiri', 'Tengah', 'Kanan'], note: 'area melengkung mengelilingi floor (lorong diasumsikan)' },
+  6: { gates: ['B1', 'A1'], blocks: ['Kiri', 'Tengah', 'Kanan'], note: 'tribun melengkung kiri-bawah (lorong diasumsikan)' },
+  7: { gates: ['B1', 'A1'], blocks: ['Atas Kiri', 'Bawah Kiri', 'Bawah'], note: 'pinggiran tribun, porsi blok mengikuti luas zona di denah' },
 };
 let ts = `/**
  * ============================================================
@@ -66,7 +66,7 @@ let ts = `/**
  * kuota dibagi rata ke beberapa baris (baris belakang sedikit lebih
  * panjang), lalu tiap baris dibagi ke blok sesuai bentuk zona di denah.
  * Totalnya dijamin sama dengan kuota (lihat seatLayout.test.ts).
- * Gate masih DUMMY.
+ * Gate sesuai informasi Open Gate.
  *
  * Cara baca:
  * - \`gates\`      : gate yang melayani kategori tsb.

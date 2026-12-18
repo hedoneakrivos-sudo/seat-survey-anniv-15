@@ -6,7 +6,7 @@ import { seatCount, getRow, getCategory } from './layout';
 const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
   ...emptyForm(),
   category: 3,
-  gate: '3',
+  gate: 'VIP',
   row_label: 'C',
   seat_number: '5',
   nickname: 'Rina',
@@ -37,7 +37,7 @@ describe('validate', () => {
 
   it('pesan spesifik untuk gate yang salah', () => {
     const r = validate(base({ gate: '5' }));
-    expect(r.warnings.gate).toBe('Gate 5 tidak melayani CAT 3, pilih Gate 2/3/4');
+    expect(r.warnings.gate).toBe('Gate 5 tidak melayani CAT 3, pilih Gate VIP');
   });
 
   it('layout verified → jadi error yang memblokir', () => {
