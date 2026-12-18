@@ -92,6 +92,13 @@ export function CategorySeatMap({
     return m;
   }, [seats]);
 
+  // Pertahankan akses ke tiket lama tanpa mengubah nomor atau kuota denah.
+  const unmapped = useMemo(() => {
+    const mapped = new Set(grid.seats.map(s => `${s.row}|${s.n}`));
+    return Array.from(bySeat, ([key, entries]) => ({ key, seat: entries[0] }))
+      .filter(({ key }) => !mapped.has(key));
+  }, [bySeat, grid]);
+
   const mine = mySeat ? grid.seats.find((s) => s.row === mySeat.row_label && s.n === mySeat.seat_number) : undefined;
 
   // zoom ke kursi user (sekali per kursi & rasio; berhenti kalau user sudah menggeser)
@@ -172,6 +179,23 @@ export function CategorySeatMap({
           );
         })}
       </div>
+
+      {unmapped.length > 0 && (
+        <div className="mb-3 flex items-center gap-2 overflow-x-auto text-xs text-ink-soft">
+          <span className="shrink-0">Di luar estimasi denah:</span>
+          {unmapped.map(({ key, seat: { row_label: row, seat_number: n } }) => (
+            <button key={key} type="button" className="focus-ring shrink-0 rounded-full border px-3 py-2"
+              aria-pressed={picked?.row === row && picked.n === n}
+              onClick={() => {
+                setActiveRow(null);
+                setPicked({ row, n });
+                onPickSeat?.(row, n);
+              }}>
+              {row}-{n}{mySeat?.row_label === row && mySeat.seat_number === n ? ' (kamu)' : ''}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Strip kursi interaktif per baris */}
       {activeRow && (

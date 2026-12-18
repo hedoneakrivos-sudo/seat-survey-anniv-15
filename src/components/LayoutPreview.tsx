@@ -67,7 +67,7 @@ export function LayoutPreview({ values }: { values: SeatFormValues }) {
       </ol>
       {row && Number.isInteger(seat) && seat >= 1 && (
         <p className="mt-3 text-sm text-ink-soft" aria-live="polite">
-          Seat {seat} dari {seatCount(row)} di Row {row.label}.
+          Seat {seat} {row.firstSeat ? `(estimasi ${row.firstSeat}–${row.firstSeat + seatCount(row) - 1})` : `dari ${seatCount(row)}`} di Row {row.label}.
         </p>
       )}
     </Card>

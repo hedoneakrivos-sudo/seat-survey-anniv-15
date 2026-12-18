@@ -21,7 +21,7 @@ export function blockRanges(row: RowDef, dir: NumberingDirection = 'ltr'): { sta
   const out: { start: number; end: number }[] = new Array(row.blocks.length);
   const order = row.blocks.map((_, i) => i);
   if (dir === 'rtl') order.reverse();
-  let n = 1;
+  let n = row.firstSeat ?? 1;
   for (const i of order) {
     out[i] = { start: n, end: n + row.blocks[i] - 1 };
     n += row.blocks[i];

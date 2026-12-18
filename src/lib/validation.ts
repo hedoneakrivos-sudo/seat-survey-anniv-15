@@ -113,8 +113,11 @@ export function checkAgainstLayout(v: SeatFormValues): LayoutCheck {
 
   const n = Number(v.seat_number);
   if (row && Number.isInteger(n) && n >= 1) {
-    const max = seatCount(row);
-    if (n > max) {
+    const min = row.firstSeat ?? 1;
+    const max = min + seatCount(row) - 1;
+    if (row.firstSeat && (n < min || n > max)) {
+      bucket.seat_number = `Estimasi nomor Row ${rowLabel} di ${cat}: ${min}–${max}`;
+    } else if (n > max) {
       bucket.seat_number = `Row ${rowLabel} di ${cat} hanya punya ${max} seat`;
     } else if (blockIndexOf(row, n, layout.numbering) < 0) {
       bucket.seat_number = `Seat ${n} nggak ditemukan di Row ${rowLabel}`;

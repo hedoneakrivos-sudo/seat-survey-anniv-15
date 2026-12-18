@@ -7,7 +7,7 @@ const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
   ...emptyForm(),
   category: 3,
   gate: 'VIP',
-  row_label: 'C',
+  row_label: 'N',
   seat_number: '5',
   nickname: 'Rina',
   sex: 'F',
@@ -15,6 +15,18 @@ const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
 });
 
 describe('validate', () => {
+  it('baris lantai bersambung dari A sampai AE', () => {
+    const labels = [1, 2, 3, 5].flatMap(cat => getCategory(cat)!.rows.map(r => r.label));
+    expect(labels).toEqual([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA', 'AB', 'AC', 'AD', 'AE']);
+  });
+  it('menerima kursi terbaru dan tidak memblokir input di luar estimasi', () => {
+    for (const [category, row_label, seat_number] of [[5, 'X', '1'], [5, 'AE', '1'], [6, 'E', '139'], [7, 'I', '209']] as const) {
+      const v = base({ category, row_label, seat_number, gate: category === 5 ? 'VIP' : 'A1' });
+      expect(validate(v).warnings).toEqual({});
+      expect(validate({ ...v, seat_number: '220' }).errors).toEqual({});
+      expect(validate({ ...v, row_label: 'Z' }).errors).toEqual({});
+    }
+  });
   it('lolos untuk data valid', () => {
     const r = validate(base());
     expect(r.errors).toEqual({});
@@ -29,10 +41,10 @@ describe('validate', () => {
   });
 
   it('pesan spesifik untuk seat yang melebihi row (soft warning karena estimasi)', () => {
-    const max = seatCount(getRow(getCategory(3), 'C')!);
+    const max = seatCount(getRow(getCategory(3), 'N')!);
     const r = validate(base({ seat_number: String(max + 1) }));
     expect(r.errors.seat_number).toBeUndefined();
-    expect(r.warnings.seat_number).toBe(`Row C di CAT 3 hanya punya ${max} seat`);
+    expect(r.warnings.seat_number).toBe(`Row N di CAT 3 hanya punya ${max} seat`);
   });
 
   it('pesan spesifik untuk gate yang salah', () => {
@@ -44,7 +56,7 @@ describe('validate', () => {
     const cat = getCategory(3)!;
     cat.verified = true;
     try {
-      const max = seatCount(getRow(cat, 'C')!);
+      const max = seatCount(getRow(cat, 'N')!);
       expect(validate(base({ seat_number: String(max + 1) })).errors.seat_number).toMatch(`hanya punya ${max}`);
     } finally {
       cat.verified = false;

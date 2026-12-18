@@ -23,7 +23,17 @@ function split(n, ratios) {
   for (let k = 0; rest > 0; k++, rest--) out[order[k][1]]++;
   return out;
 }
-const L = (n) => Array.from({ length: n }, (_, i) => String.fromCharCode(65 + i));
+// Estimasi baris lantai bersambung dari depan ke belakang; tribun terpisah.
+const floorCats = [1, 2, 3, 5];
+function rowLabel(cat, i) {
+  const index = floorCats.indexOf(cat);
+  if (index > 0) {
+    for (const prev of floorCats.slice(0, index)) i += SPEC.find(([id]) => id === prev)[2];
+  }
+  let label = '';
+  for (; i >= 0; i = Math.floor(i / 26) - 1) label = String.fromCharCode(65 + i % 26) + label;
+  return label;
+}
 
 const SPEC = [
   // cat, kuota, jumlah baris, spread, rasio blok
@@ -32,12 +42,12 @@ const SPEC = [
   [3, 552, 12, 0.24, [0.3, 0.48, 0.22]],
   [4, 746, 10, 0.18, [0.5, 0.5]],
   [5, 596, 8, 0.2, [0.3, 0.4, 0.3]],
-  [6, 718, 14, 0.3, [0.34, 0.33, 0.33]],
-  [7, 212, 4, 0, [0.23, 0.28, 0.49]],
+  [6, 718, 5, 0.05, [0.34, 0.33, 0.33]],
+  [7, 212, 9, 0, [0.23, 0.28, 0.49]],
 ];
 for (const [cat, total, n, spread, ratios] of SPEC) {
   const totals = rowTotals(total, n, spread);
-  const rows = totals.map((t, i) => ({ label: L(n)[i], blocks: split(t, ratios) }));
+  const rows = totals.map((t, i) => ({ label: rowLabel(cat, i), blocks: split(t, ratios) }));
   const sum = rows.reduce((a, r) => a + r.blocks.reduce((x, y) => x + y, 0), 0);
   console.log(`CAT ${cat} kuota=${total} sum=${sum} ${sum === total ? 'OK' : 'SALAH'}`);
   console.log('  ' + rows.map((r) => `${r.label}:[${r.blocks.join(',')}]`).join(' '));
@@ -86,6 +96,8 @@ export type NumberingDirection = 'ltr' | 'rtl';
 
 export interface RowDef {
   label: string;
+  /** CAT 7: estimasi nomor bersambung antarbaris. */
+  firstSeat?: number;
   /** jumlah kursi per blok, urut sesuai blockNames */
   blocks: number[];
 }
@@ -116,7 +128,7 @@ for (const [cat, total, n, spread, ratios] of SPEC) {
     blockNames: [${m.blocks.map((b) => `'${b}'`).join(', ')}],
     capacity: ${total},
     rows: [
-${totals.map((t, i) => `      { label: '${L(n)[i]}', blocks: [${split(t, ratios).join(', ')}] }, // ${t}`).join('\n')}
+${totals.map((t, i) => `      { label: '${rowLabel(cat, i)}', ${cat === 7 ? `firstSeat: ${1 + totals.slice(0, i).reduce((a, b) => a + b, 0)}, ` : ''}blocks: [${split(t, ratios).join(', ')}] }, // ${t}`).join('\n')}
     ],
     verified: false,
   },
