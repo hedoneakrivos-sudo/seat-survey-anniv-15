@@ -70,8 +70,8 @@ export default function SubmitPage() {
     applyPatch({ category: cat });
     setDrawerOpen(true);
   };
-  const pickSeat = (row: string, n: number) => {
-    applyPatch({ row_label: row, seat_number: String(n) });
+  const pickSeat = (row: string, n: number, gate?: string) => {
+    applyPatch({ ...(gate ? {gate} : {}), row_label: row, seat_number: String(n) });
     setDrawerOpen(true);
   };
 
@@ -193,7 +193,7 @@ export default function SubmitPage() {
                 ? { row_label: normCode(draft.row_label), seat_number: Number(draft.seat_number) }
                 : null
             }
-            onPickSeat={pickSeat}
+            gate={draft.gate} onPickSeat={pickSeat}
             svgClassName={isDesktop ? 'h-[min(56vh,520px)]' : 'h-[38vh] min-h-56'}
           />
         )}

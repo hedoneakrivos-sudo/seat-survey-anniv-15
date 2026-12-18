@@ -67,11 +67,13 @@ export default function SeatPage() {
 
   const row = useRowSeats(seat?.category ?? null, seat?.row_label ?? null);
   const catSeats = useCategorySeats(seat?.category ?? null);
-  const layout = getCategory(seat?.category);
+
 
   // entri terbaru seat ini dari realtime (mis. setelah diedit di tab lain)
   const live = useMemo(() => row.seats.find((s) => s.id === id) ?? seat, [row.seats, id, seat]);
 
+  const layout = getCategory(live?.category, live?.gate);
+  const sameSide = live?.category === 4 ? row.seats.filter(s => s.gate === live.gate) : row.seats;
   const plan = useMemo(
     () => (live ? planNeighbors(layout, live.row_label, live.seat_number) : null),
     [layout, live],
@@ -79,7 +81,7 @@ export default function SeatPage() {
 
   const occupantsAt = (slot: NeighborSlot): PublicSeat[] => {
     if (slot.kind === 'edge' || slot.seatNumber === null) return [];
-    return row.seats.filter((s) => s.seat_number === slot.seatNumber && s.id !== id);
+    return sameSide.filter((s) => s.seat_number === slot.seatNumber && s.id !== id);
   };
 
   const onDelete = async () => {
@@ -117,7 +119,7 @@ export default function SeatPage() {
     );
 
   const shareUrl = `${window.location.origin}/`;
-  const otherOwners = row.seats.filter((s) => s.seat_number === live.seat_number && s.id !== live.id);
+  const otherOwners = sameSide.filter((s) => s.seat_number === live.seat_number && s.id !== live.id);
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4">
@@ -236,7 +238,7 @@ export default function SeatPage() {
           )
         )}
         <p className="mt-2 text-xs text-ink-soft">
-          Kiri/kanan dilihat dari kursi, menghadap panggung. Tetangga dicari di row yang sama, gate apa pun.
+          Kiri/kanan dilihat dari kursi, menghadap panggung. Tetangga dicari di row yang sama, {live.category === 4 ? 'gate yang sama' : 'gate apa pun'}.
         </p>
       </section>
 
@@ -248,7 +250,7 @@ export default function SeatPage() {
               Posisi kamu di Row {live.row_label}
             </h2>
             {row.status === 'ok' ? (
-              <RowMiniMap layout={layout} rowLabel={live.row_label} mySeat={live.seat_number} seats={row.seats} />
+              <RowMiniMap layout={layout} rowLabel={live.row_label} mySeat={live.seat_number} seats={sameSide} />
             ) : (
               <div className="h-16 animate-pulse rounded-xl bg-[var(--chip)]" />
             )}

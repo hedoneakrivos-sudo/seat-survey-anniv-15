@@ -1,4 +1,4 @@
-import { getCategory, getRow, seatCount } from '../lib/layout';
+import { getCategory, getRow, seatRanges, seatCount } from '../lib/layout';
 import { normCode, type SeatFormValues } from '../lib/validation';
 import { formatGateList } from '../lib/layout';
 import { Card } from './ui';
@@ -8,7 +8,7 @@ import { Card } from './ui';
  * Peta kursi interaktif penuh menyusul di tahap (c).
  */
 export function LayoutPreview({ values }: { values: SeatFormValues }) {
-  const layout = getCategory(values.category);
+  const layout = getCategory(values.category, values.gate);
   if (!layout) {
     return (
       <Card className="flex min-h-80 items-center justify-center text-center text-ink-soft">
@@ -59,7 +59,7 @@ export function LayoutPreview({ values }: { values: SeatFormValues }) {
             >
               <span className="font-semibold">Row {r.label}</span>
               <span className={active ? '' : 'text-ink-soft'}>
-                {r.blocks.join(' | ')} = {seatCount(r)} seat
+                {r.middleGap || r.firstSeat ? `No. ${seatRanges(r)}` : r.blocks.join(' | ')} = {seatCount(r)} seat
               </span>
             </li>
           );
@@ -67,7 +67,7 @@ export function LayoutPreview({ values }: { values: SeatFormValues }) {
       </ol>
       {row && Number.isInteger(seat) && seat >= 1 && (
         <p className="mt-3 text-sm text-ink-soft" aria-live="polite">
-          Seat {seat} {row.firstSeat ? `(estimasi ${row.firstSeat}–${row.firstSeat + seatCount(row) - 1})` : `dari ${seatCount(row)}`} di Row {row.label}.
+          Seat {seat} {row.firstSeat || row.middleGap ? `(estimasi ${seatRanges(row)})` : `dari ${seatCount(row)}`} di Row {row.label}.
         </p>
       )}
     </Card>

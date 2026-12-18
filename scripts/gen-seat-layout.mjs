@@ -24,35 +24,44 @@ function split(n, ratios) {
   return out;
 }
 // Estimasi baris lantai bersambung dari depan ke belakang; tribun terpisah.
-const floorCats = [1, 2, 3, 5];
+const offsets = { 2: 2, 3: 7, 5: 20 };
 function rowLabel(cat, i) {
-  const index = floorCats.indexOf(cat);
-  if (index > 0) {
-    for (const prev of floorCats.slice(0, index)) i += SPEC.find(([id]) => id === prev)[2];
-  }
+  i += offsets[cat] ?? 0;
   let label = '';
   for (; i >= 0; i = Math.floor(i / 26) - 1) label = String.fromCharCode(65 + i % 26) + label;
   return label;
 }
 
+// Jumlah khusus: CAT 6 mencakup E139 dan G160, SN 206 sementara diasumsikan di G; CAT 7 menyisakan J setelah I209.
 const SPEC = [
   // cat, kuota, jumlah baris, spread, rasio blok
-  [1, 60, 3, 0, [0.5, 0.5]],
-  [2, 356, 8, 0.2, [0.5, 0.5]],
-  [3, 552, 12, 0.24, [0.3, 0.48, 0.22]],
-  [4, 746, 10, 0.18, [0.5, 0.5]],
-  [5, 596, 8, 0.2, [0.3, 0.4, 0.3]],
-  [6, 718, 5, 0.05, [0.34, 0.33, 0.33]],
-  [7, 212, 9, 0, [0.23, 0.28, 0.49]],
+  [1, 60, 2, 0, [0.5, 0.5]],
+  [2, 356, 11, 0, [0.5, 0.5], [34, 34, 34, 34, 34, 32, 32, 32, 32, 30, 28]],
+  [3, 552, 19, 0, [0.3, 0.48, 0.22], [20,20,20,20,20, 26,26,26,26, 42,42,40,44, 30,30,30,30,30,30]],
+  [4, 746, 10, 0, [0.5, 0.5], [68,70,72,72,74,76,76,78,80,80]],
+  [5, 596, 13, 0, [0.3, 0.4, 0.3], [36,36,36,36, 44,46,48,50,50,52,52,54,56]],
+  [6, 718, 7, 0, [0.34, 0.33, 0.33], [44, 56, 66, 76, 139, 131, 206]],
+  [7, 212, 10, 0, [0.23, 0.28, 0.49], [...rowTotals(209, 9, 0), 3]],
 ];
-for (const [cat, total, n, spread, ratios] of SPEC) {
-  const totals = rowTotals(total, n, spread);
+for (const [cat, total, n, spread, ratios, custom] of SPEC) {
+  const totals = custom ?? rowTotals(total, n, spread);
+  if (totals.length !== n || totals.reduce((a,b) => a+b, 0) !== total) throw new Error('Cek kuota CAT ' + cat);
   const rows = totals.map((t, i) => ({ label: rowLabel(cat, i), blocks: split(t, ratios) }));
   const sum = rows.reduce((a, r) => a + r.blocks.reduce((x, y) => x + y, 0), 0);
   console.log(`CAT ${cat} kuota=${total} sum=${sum} ${sum === total ? 'OK' : 'SALAH'}`);
   console.log('  ' + rows.map((r) => `${r.label}:[${r.blocks.join(',')}]`).join(' '));
 }
 
+// Sisi luar dan tengah berbagi satu urutan nomor per row.
+function shared(cat, label) {
+  for (const [labels, outer, inner] of [['HIJKLM', 3, 2], ['UVWXYZ', 5, 3]]) {
+    if (label.length !== 1 || !labels.includes(label)) continue;
+    const count = id => SPEC.find(s => s[0] === id)[5][label.charCodeAt(0) - 65 - offsets[id]];
+    if (cat === outer) return 'middleGap: ' + count(inner) + ', ';
+    if (cat === inner) return 'firstSeat: ' + (1 + count(outer) / 2) + ', ';
+  }
+  return '';
+}
 // ---------- tulis seatLayout.ts ----------
 import { writeFileSync } from 'node:fs';
 const META = {
@@ -96,8 +105,10 @@ export type NumberingDirection = 'ltr' | 'rtl';
 
 export interface RowDef {
   label: string;
-  /** CAT 7: estimasi nomor bersambung antarbaris. */
+  /** CAT 4 dan 7: estimasi nomor bersambung antarbaris. */
   firstSeat?: number;
+  /** Nomor yang ditempati CAT lain di antara dua blok sisi. */
+  middleGap?: number;
   /** jumlah kursi per blok, urut sesuai blockNames */
   blocks: number[];
 }
@@ -111,13 +122,14 @@ export interface CategoryLayout {
   rows: RowDef[];
   /** kuota tiket resmi */
   capacity: number;
+  sideGate?: 'B1' | 'A1';
   verified: boolean;
 }
 
 export const SEAT_LAYOUT: CategoryLayout[] = [
 `;
-for (const [cat, total, n, spread, ratios] of SPEC) {
-  const totals = rowTotals(total, n, spread);
+for (const [cat, total, n, spread, ratios, custom] of SPEC) {
+  const totals = custom ?? rowTotals(total, n, spread);
   const m = META[cat];
   ts += `  {
     // ${m.note}
@@ -128,7 +140,7 @@ for (const [cat, total, n, spread, ratios] of SPEC) {
     blockNames: [${m.blocks.map((b) => `'${b}'`).join(', ')}],
     capacity: ${total},
     rows: [
-${totals.map((t, i) => `      { label: '${rowLabel(cat, i)}', ${cat === 7 ? `firstSeat: ${1 + totals.slice(0, i).reduce((a, b) => a + b, 0)}, ` : ''}blocks: [${split(t, ratios).join(', ')}] }, // ${t}`).join('\n')}
+${totals.map((t, i) => `      { label: '${rowLabel(cat, i)}', ${cat === 4 || cat === 7 ? `firstSeat: ${1 + totals.slice(0, i).reduce((a, b) => a + b, 0)}, ` : shared(cat, rowLabel(cat, i))}blocks: [${split(t, shared(cat, rowLabel(cat, i)).startsWith('middleGap') ? [0.5, 0, 0.5] : ratios).join(', ')}] }, // ${t}`).join('\n')}
     ],
     verified: false,
   },

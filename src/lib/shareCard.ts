@@ -111,7 +111,7 @@ function drawMap(
   seat: PublicSeat,
   box: { x: number; y: number; w: number; h: number },
 ) {
-  const layout = getCategory(seat.category);
+  const layout = getCategory(seat.category, seat.gate);
   const grid = layout ? gridOf(layout) : null;
   const mine = grid?.seats.find((s) => s.row === seat.row_label && s.n === seat.seat_number);
   const info = getCatInfo(seat.category)!;

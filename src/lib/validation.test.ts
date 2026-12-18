@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyForm, validate, isProfane, normNickname, toPayload, type SeatFormValues } from './validation';
 import { SEAT_LAYOUT, TOTAL_CAPACITY } from '../config/seatLayout';
-import { seatCount, getRow, getCategory } from './layout';
+import { visualBlocks, seatCount, getRow, getCategory } from './layout';
 
 const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
   ...emptyForm(),
@@ -15,13 +15,26 @@ const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
 });
 
 describe('validate', () => {
-  it('baris lantai bersambung dari A sampai AE', () => {
+  it('baris lantai bersambung dari A sampai AG', () => {
     const labels = [1, 2, 3, 5].flatMap(cat => getCategory(cat)!.rows.map(r => r.label));
-    expect(labels).toEqual([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA', 'AB', 'AC', 'AD', 'AE']);
+    expect([...new Set(labels)]).toEqual([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG']);
+  });
+  it('nomor per row bersama utuh tanpa duplikat dan diterima formulir', () => {
+    for (const label of 'HIJKLMUVWXYZ') {
+      const numbers = (label <= 'M' ? [2, 3] : [3, 5]).flatMap(category => {
+        const ns = visualBlocks(getRow(getCategory(category), label)!).flat();
+        for (const n of ns) expect(validate(base({category, row_label: label, seat_number: String(n)})).warnings).toEqual({});
+        return ns;
+      });
+      expect(numbers.sort((a,b) => a-b)).toEqual(Array.from({length:numbers.length}, (_,i) => i+1));
+    }
   });
   it('menerima kursi terbaru dan tidak memblokir input di luar estimasi', () => {
-    for (const [category, row_label, seat_number] of [[5, 'X', '1'], [5, 'AE', '1'], [6, 'E', '139'], [7, 'I', '209']] as const) {
-      const v = base({ category, row_label, seat_number, gate: category === 5 ? 'VIP' : 'A1' });
+    for (const [category, row_label, seat_number] of [
+      [2, 'C', '1'], [2, 'L', '11'], [2, 'M', '14'], [4, 'H', '289'], [5, 'U', '1'], [5, 'AG', '1'],
+      [6, 'E', '139'], [6, 'G', '160'], [6, 'G', '206'], [7, 'I', '209'], [7, 'J', '210'],
+    ] as const) {
+      const v = base({ category, row_label, seat_number, gate: category === 2 || category === 5 ? 'VIP' : 'A1' });
       expect(validate(v).warnings).toEqual({});
       expect(validate({ ...v, seat_number: '220' }).errors).toEqual({});
       expect(validate({ ...v, row_label: 'Z' }).errors).toEqual({});

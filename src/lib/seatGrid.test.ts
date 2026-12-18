@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { getCategory } from './layout';
 import { SEAT_LAYOUT } from '../config/seatLayout';
 import { buildSeatGrid, pointInPolygon } from './seatGrid';
+
+it('CAT 4 kiri B1 dan kanan A1 memiliki 373 nomor identik di zona terpisah', () => {
+  const [left,right] = ['B1','A1'].map(g => buildSeatGrid(getCategory(4,g)!));
+  expect(left.seats.length).toBe(373);
+  expect(left.zones).not.toEqual(right.zones);
+  expect(left.seats.map(s=>s.row+s.n)).toEqual(right.seats.map(s=>s.row+s.n));
+});
 
 describe.each(SEAT_LAYOUT.map((l) => [l.name, l] as const))('denah 2D %s', (_, layout) => {
   const g = buildSeatGrid(layout);

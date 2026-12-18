@@ -30,8 +30,10 @@ export type NumberingDirection = 'ltr' | 'rtl';
 
 export interface RowDef {
   label: string;
-  /** CAT 7: estimasi nomor bersambung antarbaris. */
+  /** CAT 4 dan 7: estimasi nomor bersambung antarbaris. */
   firstSeat?: number;
+  /** Nomor yang ditempati CAT lain di antara dua blok sisi. */
+  middleGap?: number;
   /** jumlah kursi per blok, urut sesuai blockNames */
   blocks: number[];
 }
@@ -45,6 +47,7 @@ export interface CategoryLayout {
   rows: RowDef[];
   /** kuota tiket resmi */
   capacity: number;
+  sideGate?: 'B1' | 'A1';
   verified: boolean;
 }
 
@@ -58,9 +61,8 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Kiri', 'Kanan'],
     capacity: 60,
     rows: [
-      { label: 'A', blocks: [10, 10] }, // 20
-      { label: 'B', blocks: [10, 10] }, // 20
-      { label: 'C', blocks: [10, 10] }, // 20
+      { label: 'A', blocks: [15, 15] }, // 30
+      { label: 'B', blocks: [15, 15] }, // 30
     ],
     verified: false,
   },
@@ -73,14 +75,17 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Kiri Island', 'Kanan Island'],
     capacity: 356,
     rows: [
-      { label: 'D', blocks: [20, 20] }, // 40
-      { label: 'E', blocks: [21, 20] }, // 41
-      { label: 'F', blocks: [22, 21] }, // 43
-      { label: 'G', blocks: [22, 22] }, // 44
-      { label: 'H', blocks: [23, 22] }, // 45
-      { label: 'I', blocks: [23, 23] }, // 46
-      { label: 'J', blocks: [24, 24] }, // 48
-      { label: 'K', blocks: [25, 24] }, // 49
+      { label: 'C', blocks: [17, 17] }, // 34
+      { label: 'D', blocks: [17, 17] }, // 34
+      { label: 'E', blocks: [17, 17] }, // 34
+      { label: 'F', blocks: [17, 17] }, // 34
+      { label: 'G', blocks: [17, 17] }, // 34
+      { label: 'H', firstSeat: 11, blocks: [16, 16] }, // 32
+      { label: 'I', firstSeat: 11, blocks: [16, 16] }, // 32
+      { label: 'J', firstSeat: 11, blocks: [16, 16] }, // 32
+      { label: 'K', firstSeat: 11, blocks: [16, 16] }, // 32
+      { label: 'L', firstSeat: 11, blocks: [15, 15] }, // 30
+      { label: 'M', firstSeat: 14, blocks: [14, 14] }, // 28
     ],
     verified: false,
   },
@@ -93,18 +98,25 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Atas', 'Tengah', 'Kanan Bawah'],
     capacity: 552,
     rows: [
-      { label: 'L', blocks: [12, 19, 9] }, // 40
-      { label: 'M', blocks: [12, 20, 9] }, // 41
-      { label: 'N', blocks: [13, 20, 9] }, // 42
-      { label: 'O', blocks: [13, 21, 9] }, // 43
-      { label: 'P', blocks: [13, 21, 10] }, // 44
-      { label: 'Q', blocks: [13, 22, 10] }, // 45
-      { label: 'R', blocks: [14, 23, 10] }, // 47
-      { label: 'S', blocks: [14, 23, 11] }, // 48
-      { label: 'T', blocks: [15, 23, 11] }, // 49
-      { label: 'U', blocks: [15, 24, 11] }, // 50
-      { label: 'V', blocks: [15, 25, 11] }, // 51
-      { label: 'W', blocks: [16, 25, 11] }, // 52
+      { label: 'H', middleGap: 32, blocks: [10, 0, 10] }, // 20
+      { label: 'I', middleGap: 32, blocks: [10, 0, 10] }, // 20
+      { label: 'J', middleGap: 32, blocks: [10, 0, 10] }, // 20
+      { label: 'K', middleGap: 32, blocks: [10, 0, 10] }, // 20
+      { label: 'L', middleGap: 30, blocks: [10, 0, 10] }, // 20
+      { label: 'M', middleGap: 28, blocks: [13, 0, 13] }, // 26
+      { label: 'N', blocks: [8, 12, 6] }, // 26
+      { label: 'O', blocks: [8, 12, 6] }, // 26
+      { label: 'P', blocks: [8, 12, 6] }, // 26
+      { label: 'Q', blocks: [13, 20, 9] }, // 42
+      { label: 'R', blocks: [13, 20, 9] }, // 42
+      { label: 'S', blocks: [12, 19, 9] }, // 40
+      { label: 'T', blocks: [13, 21, 10] }, // 44
+      { label: 'U', firstSeat: 19, blocks: [9, 14, 7] }, // 30
+      { label: 'V', firstSeat: 19, blocks: [9, 14, 7] }, // 30
+      { label: 'W', firstSeat: 19, blocks: [9, 14, 7] }, // 30
+      { label: 'X', firstSeat: 19, blocks: [9, 14, 7] }, // 30
+      { label: 'Y', firstSeat: 23, blocks: [9, 14, 7] }, // 30
+      { label: 'Z', firstSeat: 24, blocks: [9, 14, 7] }, // 30
     ],
     verified: false,
   },
@@ -117,16 +129,16 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Atas', 'Kanan Bawah'],
     capacity: 746,
     rows: [
-      { label: 'A', blocks: [34, 34] }, // 68
-      { label: 'B', blocks: [35, 35] }, // 70
-      { label: 'C', blocks: [36, 35] }, // 71
-      { label: 'D', blocks: [36, 36] }, // 72
-      { label: 'E', blocks: [37, 37] }, // 74
-      { label: 'F', blocks: [38, 37] }, // 75
-      { label: 'G', blocks: [39, 38] }, // 77
-      { label: 'H', blocks: [39, 39] }, // 78
-      { label: 'I', blocks: [40, 40] }, // 80
-      { label: 'J', blocks: [41, 40] }, // 81
+      { label: 'A', firstSeat: 1, blocks: [34, 34] }, // 68
+      { label: 'B', firstSeat: 69, blocks: [35, 35] }, // 70
+      { label: 'C', firstSeat: 139, blocks: [36, 36] }, // 72
+      { label: 'D', firstSeat: 211, blocks: [36, 36] }, // 72
+      { label: 'E', firstSeat: 283, blocks: [37, 37] }, // 74
+      { label: 'F', firstSeat: 357, blocks: [38, 38] }, // 76
+      { label: 'G', firstSeat: 433, blocks: [38, 38] }, // 76
+      { label: 'H', firstSeat: 509, blocks: [39, 39] }, // 78
+      { label: 'I', firstSeat: 587, blocks: [40, 40] }, // 80
+      { label: 'J', firstSeat: 667, blocks: [40, 40] }, // 80
     ],
     verified: false,
   },
@@ -139,14 +151,19 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Kiri', 'Tengah', 'Kanan'],
     capacity: 596,
     rows: [
-      { label: 'X', blocks: [20, 27, 20] }, // 67
-      { label: 'Y', blocks: [21, 27, 21] }, // 69
-      { label: 'Z', blocks: [21, 29, 21] }, // 71
-      { label: 'AA', blocks: [22, 29, 22] }, // 73
-      { label: 'AB', blocks: [23, 30, 23] }, // 76
-      { label: 'AC', blocks: [24, 31, 23] }, // 78
-      { label: 'AD', blocks: [24, 32, 24] }, // 80
-      { label: 'AE', blocks: [25, 33, 24] }, // 82
+      { label: 'U', middleGap: 30, blocks: [18, 0, 18] }, // 36
+      { label: 'V', middleGap: 30, blocks: [18, 0, 18] }, // 36
+      { label: 'W', middleGap: 30, blocks: [18, 0, 18] }, // 36
+      { label: 'X', middleGap: 30, blocks: [18, 0, 18] }, // 36
+      { label: 'Y', middleGap: 30, blocks: [22, 0, 22] }, // 44
+      { label: 'Z', middleGap: 30, blocks: [23, 0, 23] }, // 46
+      { label: 'AA', blocks: [15, 19, 14] }, // 48
+      { label: 'AB', blocks: [15, 20, 15] }, // 50
+      { label: 'AC', blocks: [15, 20, 15] }, // 50
+      { label: 'AD', blocks: [16, 21, 15] }, // 52
+      { label: 'AE', blocks: [16, 21, 15] }, // 52
+      { label: 'AF', blocks: [16, 22, 16] }, // 54
+      { label: 'AG', blocks: [17, 22, 17] }, // 56
     ],
     verified: false,
   },
@@ -159,11 +176,13 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     blockNames: ['Kiri', 'Tengah', 'Kanan'],
     capacity: 718,
     rows: [
-      { label: 'A', blocks: [48, 46, 46] }, // 140
-      { label: 'B', blocks: [48, 47, 47] }, // 142
-      { label: 'C', blocks: [49, 48, 47] }, // 144
-      { label: 'D', blocks: [49, 48, 48] }, // 145
-      { label: 'E', blocks: [50, 49, 48] }, // 147
+      { label: 'A', blocks: [15, 15, 14] }, // 44
+      { label: 'B', blocks: [19, 19, 18] }, // 56
+      { label: 'C', blocks: [22, 22, 22] }, // 66
+      { label: 'D', blocks: [26, 25, 25] }, // 76
+      { label: 'E', blocks: [47, 46, 46] }, // 139
+      { label: 'F', blocks: [45, 43, 43] }, // 131
+      { label: 'G', blocks: [70, 68, 68] }, // 206
     ],
     verified: false,
   },
@@ -178,13 +197,14 @@ export const SEAT_LAYOUT: CategoryLayout[] = [
     rows: [
       { label: 'A', firstSeat: 1, blocks: [5, 7, 12] }, // 24
       { label: 'B', firstSeat: 25, blocks: [5, 7, 12] }, // 24
-      { label: 'C', firstSeat: 49, blocks: [5, 7, 12] }, // 24
-      { label: 'D', firstSeat: 73, blocks: [5, 7, 12] }, // 24
-      { label: 'E', firstSeat: 97, blocks: [5, 7, 12] }, // 24
-      { label: 'F', firstSeat: 121, blocks: [5, 7, 11] }, // 23
-      { label: 'G', firstSeat: 144, blocks: [5, 7, 11] }, // 23
-      { label: 'H', firstSeat: 167, blocks: [5, 7, 11] }, // 23
-      { label: 'I', firstSeat: 190, blocks: [5, 7, 11] }, // 23
+      { label: 'C', firstSeat: 49, blocks: [5, 7, 11] }, // 23
+      { label: 'D', firstSeat: 72, blocks: [5, 7, 11] }, // 23
+      { label: 'E', firstSeat: 95, blocks: [5, 7, 11] }, // 23
+      { label: 'F', firstSeat: 118, blocks: [5, 7, 11] }, // 23
+      { label: 'G', firstSeat: 141, blocks: [5, 7, 11] }, // 23
+      { label: 'H', firstSeat: 164, blocks: [5, 7, 11] }, // 23
+      { label: 'I', firstSeat: 187, blocks: [5, 7, 11] }, // 23
+      { label: 'J', firstSeat: 210, blocks: [1, 1, 1] }, // 3
     ],
     verified: false,
   },

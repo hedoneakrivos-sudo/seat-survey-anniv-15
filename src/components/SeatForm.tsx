@@ -247,7 +247,7 @@ export function SeatForm({ initial, patch, selfId, submitLabel, onSubmit, onChan
                   <option value="">—</option>
                   {layout!.gates.map((g) => (
                     <option key={g} value={g}>
-                      {g}
+                      {v.category === 4 ? (g === 'B1' ? 'Kiri — B1' : 'Kanan — A1') : g}
                     </option>
                   ))}
                   {/* nilai lama (mis. dari data edit) yang tak ada di config tetap tampil */}

@@ -367,7 +367,8 @@ function resampleAlong(line: Pt[], count: number): Pt[] {
 /* ---------------- builder ---------------- */
 
 export function buildSeatGrid(layout: CategoryLayout): SeatGrid {
-  const zones = planZonesOf(layout.category).map((z) => parsePlanPoints(z.points) as Pt[]);
+  const zones = planZonesOf(layout.category)
+    .filter(z => !layout.sideGate || z.id === (layout.sideGate === 'B1' ? 'cat4-b' : 'cat4-a')).map((z) => parsePlanPoints(z.points) as Pt[]);
   const stage = parsePlanPoints(PLAN_STAGE) as Pt[];
   const island = PLAN_ISLAND as Pt;
   if (!zones.length) return finish({ seats: [], rows: [] }, zones, stage, island, 4);
@@ -376,7 +377,7 @@ export function buildSeatGrid(layout: CategoryLayout): SeatGrid {
   const totalArea = zones.reduce((a, z) => a + polygonArea(z), 0);
   const unit = Math.sqrt(totalArea / layout.capacity); // ~ jarak antar-kursi
   const inset = Math.max(0.8, unit * 0.4);
-  // Tribun CAT 7 tipis: gunakan sampel lebih rapat untuk sembilan baris.
+  // Tribun CAT 7 tipis: gunakan sampel lebih rapat untuk sepuluh baris.
   const step = layout.category === 7 ? 0.75 : Math.max(0.6, Math.min(2, unit / 4));
   // tribun yang melingkari island (CAT 4-7) pakai kedalaman radial;
   // floor (CAT 1-3) pakai jarak ke tepi depan/belakang

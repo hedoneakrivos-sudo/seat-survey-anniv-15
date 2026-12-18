@@ -1,7 +1,12 @@
 import { SEAT_LAYOUT, type CategoryLayout, type NumberingDirection, type RowDef } from '../config/seatLayout';
 
-export function getCategory(category: number | null | undefined): CategoryLayout | undefined {
-  return SEAT_LAYOUT.find((c) => c.category === category);
+export function getCategory(category: number | null | undefined, gate?: string): CategoryLayout | undefined {
+  const layout = SEAT_LAYOUT.find((c) => c.category === category);
+  if (!layout || category !== 4 || (gate !== 'B1' && gate !== 'A1')) return layout;
+  const side = gate === 'B1' ? 'Kiri' : 'Kanan';
+  return { ...layout, name: 'CAT 4 ' + side, sideGate: gate, capacity: layout.capacity / 2,
+    blockNames: [side], rows: layout.rows.map(r => ({ label: r.label, blocks: [r.blocks[0]],
+      firstSeat: 1 + ((r.firstSeat ?? 1) - 1) / 2 })) };
 }
 
 export function getRow(layout: CategoryLayout | undefined, rowLabel: string): RowDef | undefined {
@@ -24,7 +29,7 @@ export function blockRanges(row: RowDef, dir: NumberingDirection = 'ltr'): { sta
   let n = row.firstSeat ?? 1;
   for (const i of order) {
     out[i] = { start: n, end: n + row.blocks[i] - 1 };
-    n += row.blocks[i];
+    n += row.blocks[i] + (i === 1 ? row.middleGap ?? 0 : 0);
   }
   return out;
 }
@@ -43,6 +48,12 @@ export function visualBlocks(row: RowDef, dir: NumberingDirection = 'ltr'): numb
     const seats = Array.from({ length: end - start + 1 }, (_, i) => start + i);
     return dir === 'rtl' ? seats.reverse() : seats;
   });
+}
+
+export function seatRanges(row: RowDef): string {
+  const start = row.firstSeat ?? 1;
+  if (!row.middleGap) return start + '–' + (start + seatCount(row) - 1);
+  return blockRanges(row).filter(r => r.end >= r.start).map(r => r.start + '–' + r.end).join(' / ');
 }
 
 /** Format "Gate 2/3/4" */

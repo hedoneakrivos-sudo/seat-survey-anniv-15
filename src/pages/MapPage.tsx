@@ -165,7 +165,7 @@ function MapView({
                 <CategorySeatMap
                   key={layout.category}
                   layout={layout}
-                  seats={detail.seats}
+                  seats={detail.seats} gate={myCatSeat?.gate}
                   mySeat={myCatSeat ? { row_label: myCatSeat.row_label, seat_number: myCatSeat.seat_number } : null}
                   svgClassName="h-[46vh] min-h-64 sm:h-[52vh] lg:h-[min(58vh,560px)]"
                 />

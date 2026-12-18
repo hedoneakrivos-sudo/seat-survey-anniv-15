@@ -67,7 +67,7 @@ export function RowMiniMap({ layout, rowLabel, mySeat, seats, onPickSeat, select
       </div>
       <div ref={scroller} className="relative w-full max-w-full overflow-x-auto pb-1.5" tabIndex={0} aria-label={`Peta Row ${rowLabel}, bisa digeser`}>
         <div className="mx-auto flex w-max items-end gap-4 px-1">
-          {blocks.map((seatsInBlock, bi) => (
+          {blocks.map((seatsInBlock, bi) => !seatsInBlock.length ? null : (
             <div key={bi} className="flex flex-col items-center gap-1.5">
               <span className="text-[11px] font-medium text-ink-soft">{layout.blockNames[bi]}</span>
               <ol className="flex gap-1" aria-label={`Blok ${layout.blockNames[bi]}`}>

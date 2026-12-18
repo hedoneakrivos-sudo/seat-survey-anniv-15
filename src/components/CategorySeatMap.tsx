@@ -13,13 +13,16 @@ import { RowMiniMap } from './RowMiniMap';
 import type { MapMode } from './SeatmapInteractive';
 import { ReportButton } from './ReportButton';
 
+import { getCategory } from '../lib/layout';
+
 interface Props {
+  gate?: string;
   layout: CategoryLayout;
   seats: PublicSeat[];
   /** seat milik user: disorot, diberi pin, dan dijadikan pusat tampilan */
   mySeat?: { row_label: string; seat_number: number } | null;
   /** tap kursi (mis. untuk mengisi form) */
-  onPickSeat?: (rowLabel: string, seatNumber: number) => void;
+  onPickSeat?: (rowLabel: string, seatNumber: number, gate?: string) => void;
   /** sorot satu baris (mis. row yang sedang diisi di form) */
   highlightRow?: string | null;
   /** tidak dipakai lagi (denah 2D tidak memakai gambar seatplan) */
@@ -43,7 +46,7 @@ export function geometryOf(layout: CategoryLayout): CatGeometry {
 
 const gridCache = new Map<string, SeatGrid>();
 export function gridOf(layout: CategoryLayout): SeatGrid {
-  const key = `${layout.category}|${layout.numbering}|${layout.rows.map((r) => `${r.label}:${r.blocks.join('.')}`).join(',')}`;
+  const key = `${layout.category}|${layout.sideGate}|${layout.numbering}|${layout.rows.map((r) => `${r.label}:${r.blocks.join('.')}`).join(',')}`;
   let g = gridCache.get(key);
   if (!g) {
     g = buildSeatGrid(layout);
@@ -57,7 +60,24 @@ export function gridOf(layout: CategoryLayout): SeatGrid {
  * panggung di atas, Row A paling depan, blok dipisah lorong.
  * Floor = baris lurus, tribun = baris melengkung (ikut bentuk zonanya).
  */
-export function CategorySeatMap({
+export function CategorySeatMap(props: Props) {
+  const preferred = props.gate || props.layout.sideGate;
+  const [gate, setGate] = useState(preferred === 'A1' ? 'A1' : 'B1');
+  useEffect(() => { if (preferred === 'A1' || preferred === 'B1') setGate(preferred); }, [preferred]);
+  if (props.layout.category !== 4) return <SeatMapView {...props} />;
+  return <>
+    <div className="mb-3 flex gap-2">
+      {['B1', 'A1'].map(g => <button key={g} type="button" aria-pressed={gate === g}
+        className={cx('rounded-full border px-3 py-2 text-sm', gate === g && 'bg-gold-400 text-gold-ink')}
+        onClick={() => setGate(g)}>{g === 'B1' ? 'Kiri — B1' : 'Kanan — A1'}</button>)}
+    </div>
+    <SeatMapView key={gate} {...props} layout={getCategory(4, gate)!}
+      seats={props.seats.filter(s => s.gate === gate)} mySeat={preferred === gate ? props.mySeat : null}
+      onPickSeat={(row,n) => props.onPickSeat?.(row,n,gate)} />
+  </>;
+}
+
+function SeatMapView({
   layout,
   seats,
   mySeat,
