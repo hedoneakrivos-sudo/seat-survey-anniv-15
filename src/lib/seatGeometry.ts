@@ -336,7 +336,7 @@ function resampleAlong(line: Pt[], count: number): Pt[] {
  * yang sama. `gap` = jarak minimum yang diinginkan.
  */
 function snapInside(p: Pt, z: Zone, placed: Pt[], gap: number): Pt {
-  if (pointInPolygon(p, z.poly)) return p;
+  if (pointInPolygon(p, z.poly) && placed.every(([x,y]) => Math.hypot(x-p[0], y-p[1]) >= 0.4)) return p;
   const free = (q: Pt) => placed.every(([x, y]) => (x - q[0]) ** 2 + (y - q[1]) ** 2 >= gap * gap);
   let best: Pt | null = null;
   let fallback: Pt = p;

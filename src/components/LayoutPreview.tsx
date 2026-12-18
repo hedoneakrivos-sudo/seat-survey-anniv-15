@@ -59,7 +59,7 @@ export function LayoutPreview({ values }: { values: SeatFormValues }) {
             >
               <span className="font-semibold">Row {r.label}</span>
               <span className={active ? '' : 'text-ink-soft'}>
-                {r.middleGap || r.firstSeat ? `No. ${seatRanges(r)}` : r.blocks.join(' | ')} = {seatCount(r)} seat
+                No. {seatRanges(r)} = {seatCount(r)} seat
               </span>
             </li>
           );
@@ -67,7 +67,7 @@ export function LayoutPreview({ values }: { values: SeatFormValues }) {
       </ol>
       {row && Number.isInteger(seat) && seat >= 1 && (
         <p className="mt-3 text-sm text-ink-soft" aria-live="polite">
-          Seat {seat} {row.firstSeat || row.middleGap ? `(estimasi ${seatRanges(row)})` : `dari ${seatCount(row)}`} di Row {row.label}.
+          Seat {seat} (denah: {seatRanges(row)}) di Row {row.label}.
         </p>
       )}
     </Card>

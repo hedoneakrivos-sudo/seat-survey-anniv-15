@@ -65,12 +65,17 @@ export function CategorySeatMap(props: Props) {
   const [gate, setGate] = useState(preferred === 'A1' ? 'A1' : 'B1');
   useEffect(() => { if (preferred === 'A1' || preferred === 'B1') setGate(preferred); }, [preferred]);
   if (props.layout.category !== 4) return <SeatMapView {...props} />;
+  const legacy = props.seats.filter(s => !['A1', 'B1'].includes(s.gate));
   return <>
     <div className="mb-3 flex gap-2">
       {['B1', 'A1'].map(g => <button key={g} type="button" aria-pressed={gate === g}
         className={cx('rounded-full border px-3 py-2 text-sm', gate === g && 'bg-gold-400 text-gold-ink')}
         onClick={() => setGate(g)}>{g === 'B1' ? 'Kiri — B1' : 'Kanan — A1'}</button>)}
     </div>
+    {legacy.length > 0 && <details className="mb-3 text-sm">
+      <summary>Data lama dengan gate lain ({legacy.length})</summary>
+      {legacy.map(s => <a className="block underline" key={s.id} href={'/seat/'+s.id}>{s.row_label}-{s.seat_number} · {s.gate}</a>)}
+    </details>}
     <SeatMapView key={gate} {...props} layout={getCategory(4, gate)!}
       seats={props.seats.filter(s => s.gate === gate)} mySeat={preferred === gate ? props.mySeat : null}
       onPickSeat={(row,n) => props.onPickSeat?.(row,n,gate)} />

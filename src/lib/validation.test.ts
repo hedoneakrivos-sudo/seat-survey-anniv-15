@@ -15,24 +15,29 @@ const base = (o: Partial<SeatFormValues> = {}): SeatFormValues => ({
 });
 
 describe('validate', () => {
-  it('baris lantai bersambung dari A sampai AG', () => {
+  it('baris lantai bersambung dari A sampai AI', () => {
     const labels = [1, 2, 3, 5].flatMap(cat => getCategory(cat)!.rows.map(r => r.label));
-    expect([...new Set(labels)]).toEqual([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG']);
+    expect([...new Set(labels)]).toEqual([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI']);
   });
   it('nomor per row bersama utuh tanpa duplikat dan diterima formulir', () => {
-    for (const label of 'HIJKLMUVWXYZ') {
-      const numbers = (label <= 'M' ? [2, 3] : [3, 5]).flatMap(category => {
-        const ns = visualBlocks(getRow(getCategory(category), label)!).flat();
-        for (const n of ns) expect(validate(base({category, row_label: label, seat_number: String(n)})).warnings).toEqual({});
-        return ns;
-      });
-      expect(numbers.sort((a,b) => a-b)).toEqual(Array.from({length:numbers.length}, (_,i) => i+1));
+    const unique = new Set<string>();
+    for (const cat of SEAT_LAYOUT) for (const row of cat.rows) {
+      const category = cat.category;
+      const floor = cat.gates.includes('VIP');
+      for (const n of visualBlocks(row).flat()) {
+        const gate = floor ? 'VIP' : category === 4 && n < 145 ? 'B1' : 'A1';
+        const result = validate(base({category, gate, row_label:row.label, seat_number:String(n)}));
+        expect(result.warnings).toEqual({});
+        expect(result.errors).toEqual({});
+        unique.add([floor,row.label,n].join(':'));
+      }
     }
+    expect(unique.size).toBe(3460);
   });
   it('menerima kursi terbaru dan tidak memblokir input di luar estimasi', () => {
     for (const [category, row_label, seat_number] of [
-      [2, 'C', '1'], [2, 'L', '11'], [2, 'M', '14'], [4, 'H', '289'], [5, 'U', '1'], [5, 'AG', '1'],
-      [6, 'E', '139'], [6, 'G', '160'], [6, 'G', '206'], [7, 'I', '209'], [7, 'J', '210'],
+      [2, 'C', '1'], [2, 'L', '15'], [2, 'N', '15'], [4, 'H', '289'], [5, 'U', '2'], [5, 'AI', '11'],
+      [6, 'E', '139'], [6, 'G', '160'], [6, 'G', '206'], [7, 'I', '209'], [7, 'J', '148'],
     ] as const) {
       const v = base({ category, row_label, seat_number, gate: category === 2 || category === 5 ? 'VIP' : 'A1' });
       expect(validate(v).warnings).toEqual({});
@@ -54,10 +59,10 @@ describe('validate', () => {
   });
 
   it('pesan spesifik untuk seat yang melebihi row (soft warning karena estimasi)', () => {
-    const max = seatCount(getRow(getCategory(3), 'N')!);
-    const r = validate(base({ seat_number: String(max + 1) }));
+    const r = validate(base({seat_number:'14'}));
+    expect(r.warnings.seat_number).toContain('1–13 / 63–75');
     expect(r.errors.seat_number).toBeUndefined();
-    expect(r.warnings.seat_number).toBe(`Row N di CAT 3 hanya punya ${max} seat`);
+
   });
 
   it('pesan spesifik untuk gate yang salah', () => {
@@ -70,7 +75,7 @@ describe('validate', () => {
     cat.verified = true;
     try {
       const max = seatCount(getRow(cat, 'N')!);
-      expect(validate(base({ seat_number: String(max + 1) })).errors.seat_number).toMatch(`hanya punya ${max}`);
+      expect(validate(base({ seat_number: String(max + 1) })).errors.seat_number).toMatch('1–13 / 63–75');
     } finally {
       cat.verified = false;
     }
@@ -117,11 +122,11 @@ describe('seatLayout config', () => {
       expect(c.gates.length).toBeGreaterThan(0);
       const labels = c.rows.map((r) => r.label);
       expect(new Set(labels).size).toBe(labels.length);
-      for (const r of c.rows) expect(r.blocks.length).toBe(c.blockNames.length);
+      for (const r of c.rows) expect(r.blocks.length).toBe(r.starts?.length);
     }
   });
   it('jumlah kursi tiap CAT = kuota tiket resmi', () => {
-    const want = { 1: 60, 2: 356, 3: 552, 4: 746, 5: 596, 6: 718, 7: 212 } as Record<number, number>;
+    const want = { 1: 60, 2: 356, 3: 602, 4: 846, 5: 646, 6: 728, 7: 222 } as Record<number, number>;
     for (const c of SEAT_LAYOUT) {
       const seats = c.rows.reduce((a, r) => a + seatCount(r), 0);
       expect({ cat: c.category, seats, capacity: c.capacity }).toEqual({
@@ -132,7 +137,7 @@ describe('seatLayout config', () => {
     }
   });
 
-  it('total kuota 3.240 tiket', () => {
-    expect(TOTAL_CAPACITY).toBe(3240);
+  it('total kuota 3.460 tiket', () => {
+    expect(TOTAL_CAPACITY).toBe(3460);
   });
 });

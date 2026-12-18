@@ -4,9 +4,12 @@ export function getCategory(category: number | null | undefined, gate?: string):
   const layout = SEAT_LAYOUT.find((c) => c.category === category);
   if (!layout || category !== 4 || (gate !== 'B1' && gate !== 'A1')) return layout;
   const side = gate === 'B1' ? 'Kiri' : 'Kanan';
-  return { ...layout, name: 'CAT 4 ' + side, sideGate: gate, capacity: layout.capacity / 2,
-    blockNames: [side], rows: layout.rows.map(r => ({ label: r.label, blocks: [r.blocks[0]],
-      firstSeat: 1 + ((r.firstSeat ?? 1) - 1) / 2 })) };
+  const rows = layout.rows.map(r => {
+    const ranges = blockRanges(r).filter(b => gate === 'B1' ? b.start <= 57 : b.start >= 234);
+    return {label:r.label, starts:ranges.map(b=>b.start), blocks:ranges.map(b=>b.end-b.start+1)};
+  });
+  return { ...layout, name: 'CAT 4 ' + side, sideGate: gate, gates:[gate], rows,
+    capacity: rows.reduce((sum,r)=>sum+seatCount(r),0), blockNames:layout.blockNames.slice(0,3) };
 }
 
 export function getRow(layout: CategoryLayout | undefined, rowLabel: string): RowDef | undefined {
@@ -26,10 +29,11 @@ export function blockRanges(row: RowDef, dir: NumberingDirection = 'ltr'): { sta
   const out: { start: number; end: number }[] = new Array(row.blocks.length);
   const order = row.blocks.map((_, i) => i);
   if (dir === 'rtl') order.reverse();
-  let n = row.firstSeat ?? 1;
+  let n = 1;
   for (const i of order) {
+    n = row.starts?.[i] ?? n;
     out[i] = { start: n, end: n + row.blocks[i] - 1 };
-    n += row.blocks[i] + (i === 1 ? row.middleGap ?? 0 : 0);
+    n += row.blocks[i];
   }
   return out;
 }
@@ -51,8 +55,6 @@ export function visualBlocks(row: RowDef, dir: NumberingDirection = 'ltr'): numb
 }
 
 export function seatRanges(row: RowDef): string {
-  const start = row.firstSeat ?? 1;
-  if (!row.middleGap) return start + '–' + (start + seatCount(row) - 1);
   return blockRanges(row).filter(r => r.end >= r.start).map(r => r.start + '–' + r.end).join(' / ');
 }
 
