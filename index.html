@@ -1,32 +1,45 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Fan project tidak resmi: isi seat konser JKT48 15th Anniversary &quot;Ayo Senyumlah&quot; (Graha Unesa, 19 Des 2026), cek siapa di kiri-kananmu, dan hubungi lewat sosmed." />
-    <title>Ayo Senyumlah · Seat Survey</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    />
-    <meta name="theme-color" content="#3d8ef0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a1230" media="(prefers-color-scheme: dark)" />
-    <script>
-      // pasang tema sebelum render supaya tidak berkedip
-      (function () {
-        var t = null;
-        try { t = localStorage.getItem('anniv15.theme'); } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      })();
-    </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081844">
+  <title>SEE YOU at JKT48 16th ANNIVERSARRY</title>
+  <meta name="description" content="Survei kursi Ayo Senyumlah sudah ditutup. Terima kasih untuk 1700++ pengisi!">
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0; min-height:100vh; min-height:100svh; display:grid; grid-template-rows:auto 1fr auto;
+      text-align:center; color:#fff; font-family:system-ui,sans-serif; padding:clamp(24px,5vh,64px) 16px;
+      background:radial-gradient(ellipse at 50% 110%,#1978df,transparent 64%),linear-gradient(#071337,#12377c);}
+    header,footer {font:700 clamp(10px,2.5vw,13px) system-ui; letter-spacing:.16em; text-transform:uppercase; color:#cde6ff}
+    main {align-self:center;padding:38px 0}
+    svg {width:clamp(145px,25vw,214px);overflow:visible}
+    h1 {margin:16px 0 30px;font:900 clamp(20px,7vw,71px)/1.05 'Arial Black',system-ui,sans-serif;letter-spacing:-.045em;text-shadow:0 .065em #082867}
+    h1 span {display:block}
+    .intro {font-size:.7em;letter-spacing:.05em}
+    em {font:italic 1em Georgia,serif;color:#ffdc66}
+    .gold {font-size:1.65em;color:#ffda54;letter-spacing:-.06em}
+    p {margin:10px auto;max-width:36em;text-wrap:balance;font-size:clamp(15px,2.6vw,20px);line-height:1.6;color:#deedff}
+    strong {color:#ffdf75}
+    footer span {display:inline-block;border:1px solid #ffffff55;border-radius:32px;padding:10px 18px;background:#08184455}
+  </style>
+</head>
+<body>
+  <header>Ayo Senyumlah &nbsp; · &nbsp; Seat Survey</header>
+  <main>
+    <svg viewBox="0 0 220 90" aria-hidden="true" fill="#ffda54">
+      <circle cx="110" cy="45" r="39"/>
+      <path d="M89 39q6-11 12 0m18 0q6-11 12 0M90 52q20 24 40 0" fill="none" stroke="#102453" stroke-width="5" stroke-linecap="round"/>
+      <path id="star" d="M37 17q1 15 14 16-13 2-14 16-2-14-14-16 12-1 14-16"/>
+      <use href="#star" x="148" y="17"/>
+      <path d="M51 61l-8 9m118-49 7-11" stroke="#ff91bd" stroke-width="6"/>
+      <circle cx="12" cy="59" r="3" fill="white"/><circle cx="204" cy="23" r="4" fill="white"/>
+    </svg>
+    <h1 lang="en"><span class="intro">SEE YOU <em>at</em></span> <span class="gold">JKT48 16th</span> ANNIVERSARRY</h1>
+    <p>Terima kasih untuk <strong>1700++ pengisi</strong> survei kursi JKT48 15th Anniversary!</p>
+    <p>Berkat kalian, kami bisa saling menemukan sebelum konser dimulai. Sampai jumpa di konser berikutnya!</p>
+  </main>
+  <footer><span>Pengisian survei ditutup</span></footer>
+</body>
 </html>
