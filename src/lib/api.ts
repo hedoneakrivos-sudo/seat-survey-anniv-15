@@ -310,6 +310,33 @@ export async function adminListSeats(
   return (data ?? []) as AdminSeat[];
 }
 
+/**
+ * Ambil seluruh entri yang cocok dengan filter (per 200 baris, paralel maks 4)
+ * agar filter row & urutkan nomor kursi bekerja menyeluruh tanpa migrasi SQL.
+ */
+export async function adminListAllSeats(
+  session: string,
+  f: { category: number | null; query: string; flag: AdminFlag },
+): Promise<AdminSeat[]> {
+  const CHUNK = 200;
+  const BATCH = 4;
+  const first = await adminListSeats(session, { ...f, limit: CHUNK, offset: 0 });
+  const total = Number(first[0]?.total_count ?? first.length);
+  if (total <= CHUNK) return first;
+
+  const offsets: number[] = [];
+  for (let off = CHUNK; off < total; off += CHUNK) offsets.push(off);
+
+  const all = [...first];
+  for (let i = 0; i < offsets.length; i += BATCH) {
+    const pages = await Promise.all(
+      offsets.slice(i, i + BATCH).map((off) => adminListSeats(session, { ...f, limit: CHUNK, offset: off })),
+    );
+    for (const p of pages) all.push(...p);
+  }
+  return all;
+}
+
 export async function adminStats(session: string): Promise<AdminStats> {
   const { data, error } = await requireSupabase().rpc('admin_stats', { p_session: session });
   if (error) throw error;

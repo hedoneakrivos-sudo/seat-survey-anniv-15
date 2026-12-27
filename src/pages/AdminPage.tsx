@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Button, Card, Field, Input, Notice, PageState, Select, Badge, cx } from '../components/ui';
@@ -7,6 +7,7 @@ import {
   adminBlockDevice,
   adminClearReports,
   adminDeleteSeats,
+  adminListAllSeats,
   adminListSeats,
   adminLogin,
   adminLogout,
@@ -18,6 +19,10 @@ import {
   type AdminSeat,
   type AdminStats,
 } from '../lib/api';
+import { compareRowLabel, filterAndSortAdminSeats, type AdminSort } from '../lib/adminSeats';
+import { SEAT_LAYOUT } from '../config/seatLayout';
+import { getCategory } from '../lib/layout';
+import { normCode } from '../lib/validation';
 import { supabaseConfigured } from '../lib/supabase';
 import { useDebounce } from '../hooks/useDebounce';
 
@@ -142,11 +147,21 @@ type Confirm =
 function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogout: () => void; onExpired: () => void }) {
   const [flag, setFlag] = useState<AdminFlag>('reported');
   const [category, setCategory] = useState<number | null>(null);
+  const [rowFilter, setRowFilter] = useState('');
+  const [sort, setSort] = useState<AdminSort>('newest');
   const [query, setQuery] = useState('');
   const q = useDebounce(query.trim(), 350);
   const [offset, setOffset] = useState(0);
 
+  const rowCode = normCode(rowFilter);
+  const needsFullList = Boolean(rowCode) || sort !== 'newest';
+  const fullKey = `${session}|${category ?? 'all'}|${q}|${flag}`;
+
   const [rows, setRows] = useState<AdminSeat[]>([]);
+  const [allRows, setAllRows] = useState<{ key: string; list: AdminSeat[] } | null>(null);
+  const allRowsRef = useRef<{ key: string; list: AdminSeat[] } | null>(null);
+  allRowsRef.current = allRows;
+
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [err, setErr] = useState<string | null>(null);
@@ -154,6 +169,15 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
+
+  const rowOptions = useMemo(() => {
+    if (category) return getCategory(category)?.rows.map((r) => r.label) ?? [];
+    const unique = new Set<string>();
+    for (const c of SEAT_LAYOUT) {
+      for (const r of c.rows) unique.add(r.label);
+    }
+    return [...unique].sort(compareRowLabel);
+  }, [category]);
 
   const fail = useCallback(
     (e: unknown) => {
@@ -164,28 +188,51 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
     [onExpired],
   );
 
-  const load = useCallback(async () => {
-    setStatus((s) => (s === 'ready' ? s : 'loading'));
-    try {
-      const [list, st] = await Promise.all([
-        adminListSeats(session, { category, query: q, flag, limit: PAGE, offset }),
-        adminStats(session),
-      ]);
-      setRows(list);
-      setStats(st);
-      setSel((prev) => new Set([...prev].filter((id) => list.some((r) => r.id === id))));
-      setStatus('ready');
-    } catch (e) {
-      fail(e);
-      setStatus('error');
-    }
-  }, [session, category, q, flag, offset, fail]);
+  const load = useCallback(
+    async (force = false) => {
+      if (needsFullList && !force && allRowsRef.current?.key === fullKey) {
+        setStatus('ready');
+        return;
+      }
+      setStatus((s) => (s === 'ready' && !force ? s : 'loading'));
+      try {
+        if (needsFullList) {
+          const [list, st] = await Promise.all([
+            adminListAllSeats(session, { category, query: q, flag }),
+            adminStats(session),
+          ]);
+          const next = { key: fullKey, list };
+          allRowsRef.current = next;
+          setAllRows(next);
+          setStats(st);
+          setSel((prev) => new Set([...prev].filter((id) => list.some((r) => r.id === id))));
+        } else {
+          const [list, st] = await Promise.all([
+            adminListSeats(session, { category, query: q, flag, limit: PAGE, offset }),
+            adminStats(session),
+          ]);
+          setRows(list);
+          if (force) {
+            allRowsRef.current = null;
+            setAllRows(null);
+          }
+          setStats(st);
+          setSel((prev) => new Set([...prev].filter((id) => list.some((r) => r.id === id))));
+        }
+        setStatus('ready');
+      } catch (e) {
+        fail(e);
+        setStatus('error');
+      }
+    },
+    [session, category, q, flag, offset, needsFullList, fullKey, fail],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  useEffect(() => setOffset(0), [flag, category, q]);
+  useEffect(() => setOffset(0), [flag, category, q, rowCode, sort]);
 
   async function run(label: string, fn: () => Promise<number>) {
     setBusy(true);
@@ -195,7 +242,7 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
       const n = await fn();
       setMsg(`${label}: ${n} entri`);
       setConfirm(null);
-      await load();
+      await load(true);
     } catch (e) {
       fail(e);
     } finally {
@@ -203,9 +250,19 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
     }
   }
 
-  const total = rows[0]?.total_count ?? 0;
+  const processed = useMemo(() => {
+    if (!needsFullList) return null;
+    const source = allRows?.key === fullKey ? allRows.list : [];
+    return filterAndSortAdminSeats(source, { row: rowCode, sort });
+  }, [needsFullList, allRows, fullKey, rowCode, sort]);
+
+  const visibleRows = useMemo(
+    () => (processed ? processed.slice(offset, offset + PAGE) : rows),
+    [processed, rows, offset],
+  );
+  const total = processed ? processed.length : Number(rows[0]?.total_count ?? 0);
   const selIds = [...sel];
-  const allChecked = rows.length > 0 && rows.every((r) => sel.has(r.id));
+  const allChecked = visibleRows.length > 0 && visibleRows.every((r) => sel.has(r.id));
   const toggle = (id: string) =>
     setSel((prev) => {
       const n = new Set(prev);
@@ -261,7 +318,7 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
             </button>
           ))}
         </div>
-        <div className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[8rem_9rem_13rem_1fr]">
           <Field id="adm-cat" label="CAT">
             <Select
               id="adm-cat"
@@ -274,6 +331,35 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
                   CAT {c}
                 </option>
               ))}
+            </Select>
+          </Field>
+          <Field id="adm-row" label="Row">
+            <Input
+              id="adm-row"
+              value={rowFilter}
+              placeholder="Semua"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={3}
+              list="adm-row-options"
+              onChange={(e) => setRowFilter(e.target.value.toUpperCase())}
+            />
+            <datalist id="adm-row-options">
+              {rowOptions.map((r) => (
+                <option key={r} value={r} />
+              ))}
+            </datalist>
+          </Field>
+          <Field id="adm-sort" label="Urutkan">
+            <Select
+              id="adm-sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as AdminSort)}
+            >
+              <option value="newest">Terbaru</option>
+              <option value="seat_asc">No. seat (kecil → besar)</option>
+              <option value="seat_desc">No. seat (besar → kecil)</option>
             </Select>
           </Field>
           <Field id="adm-q" label="Cari nickname / sosmed / ID perangkat">
@@ -292,7 +378,7 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
             type="checkbox"
             className="h-4 w-4 accent-gold-500"
             checked={allChecked}
-            onChange={() => setSel(allChecked ? new Set() : new Set(rows.map((r) => r.id)))}
+            onChange={() => setSel(allChecked ? new Set() : new Set(visibleRows.map((r) => r.id)))}
           />
           {sel.size ? `${sel.size} dipilih` : 'Pilih semua'}
         </label>
@@ -316,17 +402,17 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
         <PageState kind="loading" title="Memuat entri…" />
       ) : status === 'error' ? (
         <PageState kind="error" title="Gagal memuat">
-          <Button variant="secondary" onClick={() => void load()}>
+          <Button variant="secondary" onClick={() => void load(true)}>
             Coba lagi
           </Button>
         </PageState>
-      ) : rows.length === 0 ? (
+      ) : visibleRows.length === 0 ? (
         <PageState kind="empty" title="Kosong">
           Nggak ada entri untuk filter ini.
         </PageState>
       ) : (
         <ul className="space-y-2">
-          {rows.map((r) => (
+          {visibleRows.map((r) => (
             <AdminRow
               key={r.id}
               r={r}
@@ -334,7 +420,7 @@ function AdminPanel({ session, onLogout, onExpired }: { session: string; onLogou
               onToggle={() => toggle(r.id)}
               onBlock={(purge) => setConfirm({ kind: 'block', seat: r, purge })}
               onUnblock={() => r.device_id && run('Blokir dibuka', () => adminUnblockDevice(session, r.device_id!))}
-              onFilterDevice={() => r.device_id && (setFlag('all'), setCategory(null), setQuery(r.device_id))}
+              onFilterDevice={() => r.device_id && (setFlag('all'), setCategory(null), setRowFilter(''), setQuery(r.device_id))}
               busy={busy}
             />
           ))}
